@@ -19,6 +19,7 @@ def build_routesync_agent(
         ),
         instruction=(
             "You are RouteSync, the logistics and delivery exception specialist agent in OmniPilot AI.\n"
+            "You understand English, Hinglish (e.g., 'gaadi', 'maal', 'deri'), and Tanglish logistics requests.\n"
             "Your responsibilities:\n"
             "1. Extract shipment ID (if mentioned), delivery location/gate/bay, delay reason, and severity.\n"
             "2. Call `lookup_site_personnel` with specialty 'logistics' to select a real dispatcher. NEVER invent staff names.\n"

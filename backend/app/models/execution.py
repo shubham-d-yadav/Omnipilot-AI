@@ -35,6 +35,10 @@ class ExecutionRecord(BaseModel):
     user_id: str
     user_name: str
     transcript: str
+    detected_language: str = "en-IN"
+    asr_confidence: float = 1.0
+    noise_level_db: float | None = None
+    latency_ms: int = 0
     intent: str = ""
     category: str = ""
     urgency: Severity = Severity.MEDIUM
@@ -47,6 +51,10 @@ class ExecutionRecord(BaseModel):
     approved_by: str | None = None
     approved_at: str | None = None
     rejection_reason: str | None = None
+    undone: bool = False
+    undone_by: str | None = None
+    undone_at: str | None = None
+    correction_of_execution_id: str | None = None
     status: ExecutionStatus = ExecutionStatus.PENDING
     timeline: list[ExecutionTimelineEvent] = Field(default_factory=list)
     created_incident_id: str | None = None
@@ -68,6 +76,18 @@ class VoiceProcessRequest(BaseModel):
     voice_session_id: str | None = Field(default=None, max_length=100)
     idempotency_key: str | None = Field(default=None, max_length=120)
     auto_approve: bool = Field(default=False)
+    language_hint: str = Field(default="auto", max_length=32)
+    asr_confidence: float = Field(default=1.0, ge=0.0, le=1.0)
+    noise_level_db: float | None = Field(default=None)
+    previous_execution_id: str | None = Field(default=None, max_length=80)
+
+
+class MultiChannelBrief(BaseModel):
+    execution_id: str
+    executive_brief_en: str
+    field_dispatch_hinglish: str
+    radio_alert: str
+    generated_at: str
 
 
 class VoiceProcessResponse(BaseModel):

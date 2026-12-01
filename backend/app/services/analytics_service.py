@@ -99,6 +99,33 @@ class AnalyticsService:
                 task_day_counts[day]["active"] += 1
         task_completion_trends = sorted(task_day_counts.values(), key=lambda d: d["date"])[-14:]
 
+        # Commercial value, latency, and exception metrics from persisted executions
+        transactions_completed = sum(
+            1
+            for e in executions
+            if e.status == ExecutionStatus.SUCCEEDED
+            and (e.created_incident_id or e.created_task_ids)
+            and not e.undone
+        )
+        latencies = [e.latency_ms for e in executions if e.latency_ms > 0]
+        avg_latency_ms = round(sum(latencies) / len(latencies)) if latencies else 0
+        # 12 manual minutes saved per verified multi-step workflow (intake + ticket + dispatch + audit)
+        estimated_minutes_saved = transactions_completed * 12
+        exceptions_caught = sum(
+            1
+            for e in executions
+            if e.clarification_question
+            or e.asr_confidence < 0.65
+            or e.status == ExecutionStatus.REJECTED
+            or e.undone
+        )
+        automation_rate_pct = (
+            round((transactions_completed / len(executions)) * 100.0, 1)
+            if executions
+            else 0.0
+        )
+        languages_detected = sorted({e.detected_language for e in executions if e.detected_language})
+
         # Agent execution stats
         agent_stats_map: dict[str, dict[str, Any]] = defaultdict(
             lambda: {"agent": "", "total": 0, "succeeded": 0, "failed": 0, "awaiting": 0}
@@ -123,6 +150,12 @@ class AnalyticsService:
             agent_execution_success_rate=success_rate,
             total_executions=len(executions),
             pending_approvals=pending_approvals,
+            transactions_completed=transactions_completed,
+            avg_latency_ms=avg_latency_ms,
+            automation_rate_pct=automation_rate_pct,
+            estimated_minutes_saved=estimated_minutes_saved,
+            exceptions_caught=exceptions_caught,
+            languages_detected=languages_detected,
             incidents_by_severity=by_severity,
             incidents_by_status=by_status,
             incident_trends=incident_trends,

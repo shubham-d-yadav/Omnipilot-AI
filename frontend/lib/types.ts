@@ -101,6 +101,10 @@ export interface ExecutionRecord {
   user_id: string;
   user_name: string;
   transcript: string;
+  detected_language: string;
+  asr_confidence: number;
+  noise_level_db: number | null;
+  latency_ms: number;
   intent: string;
   category: string;
   urgency: Severity;
@@ -113,6 +117,10 @@ export interface ExecutionRecord {
   approved_by: string | null;
   approved_at: string | null;
   rejection_reason: string | null;
+  undone: boolean;
+  undone_by: string | null;
+  undone_at: string | null;
+  correction_of_execution_id: string | null;
   status: ExecutionStatus;
   timeline: ExecutionTimelineEvent[];
   created_incident_id: string | null;
@@ -126,6 +134,14 @@ export interface ExecutionRecord {
   error_message: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface MultiChannelBrief {
+  execution_id: string;
+  executive_brief_en: string;
+  field_dispatch_hinglish: string;
+  radio_alert: string;
+  generated_at: string;
 }
 
 export interface VoiceProcessResponse {
@@ -204,6 +220,12 @@ export interface AnalyticsOverview {
   agent_execution_success_rate: number;
   total_executions: number;
   pending_approvals: number;
+  transactions_completed: number;
+  avg_latency_ms: number;
+  automation_rate_pct: number;
+  estimated_minutes_saved: number;
+  exceptions_caught: number;
+  languages_detected: string[];
   incidents_by_severity: Record<string, number>;
   incidents_by_status: Record<string, number>;
   incident_trends: Array<{ date: string; total: number; critical: number }>;

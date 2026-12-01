@@ -3,10 +3,12 @@ from __future__ import annotations
 import contextlib
 import contextvars
 import re
+import time
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
+from google import genai
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
@@ -23,9 +25,11 @@ from app.models import (
     ExecutionTimelineEvent,
     IncidentCreate,
     IncidentStatus,
+    MultiChannelBrief,
     PlannedAction,
     Severity,
     TaskCreate,
+    TaskStatus,
     UserContext,
     UserRole,
     utc_now_iso,
@@ -55,6 +59,121 @@ class _RunCollector:
 _collector_var: contextvars.ContextVar[_RunCollector | None] = contextvars.ContextVar(
     "omnipilot_run_collector", default=None
 )
+
+
+_HINGLISH_TERMS = (
+    "manzil",
+    "bijli",
+    "taar",
+    "nangi",
+    "seedhi",
+    "karo",
+    "bhejo",
+    "gaadi",
+    "deri",
+    "maal",
+    "khatarnak",
+    "pehli",
+    "doosri",
+    "teesri",
+    "chauthi",
+    "nahi",
+    "bhai",
+    "galti",
+    "par",
+    "hai",
+)
+_TANGLISH_TERMS = (
+    "pakkathula",
+    "pannunga",
+    "anuppunga",
+    "madi",
+    "aayirukku",
+    "aayiduchu",
+    "irukku",
+    "rendavathu",
+    "moonavathu",
+)
+
+
+def _detect_language(transcript: str, language_hint: str = "auto") -> str:
+    if any("\u0900" <= ch <= "\u097f" for ch in transcript):
+        return "Hindi"
+    if any("\u0b80" <= ch <= "\u0bff" for ch in transcript):
+        return "Tamil"
+    words = set(re.findall(r"[a-z]+", transcript.lower()))
+    if words.intersection(_TANGLISH_TERMS) or language_hint.lower().startswith("ta"):
+        return "Tanglish"
+    if words.intersection(_HINGLISH_TERMS) or language_hint.lower().startswith("hi"):
+        return "Hinglish"
+    return "English (en-IN)"
+
+
+def _apply_spoken_corrections(text: str) -> tuple[str, bool]:
+    """Handle mid-sentence spoken corrections like 'Block C... sorry make that Block B'."""
+    correction_pattern = re.compile(
+        r"\b(?:sorry|actually|wait|correction|nahi|i mean|make that|instead)\b",
+        re.IGNORECASE,
+    )
+    parts = correction_pattern.split(text)
+    if len(parts) <= 1:
+        return text, False
+
+    prefix = parts[0].strip(" ,.-")
+    corrected_tail = parts[-1].strip(" ,.-")
+
+    # If the tail is a short replacement (e.g., just 'Block B third floor'), keep the hazard from prefix
+    # while replacing conflicting block/floor/gate tokens from the prefix
+    if len(corrected_tail.split()) <= 7:
+        cleaned_prefix = prefix
+        if re.search(r"\b(block|sector|zone)\s+[a-z0-9]+\b", corrected_tail, re.IGNORECASE):
+            cleaned_prefix = re.sub(
+                r"\b(block|sector|zone)\s+[a-z0-9]+\b", "", cleaned_prefix, flags=re.IGNORECASE
+            )
+        if re.search(
+            r"\b(first|second|third|fourth|fifth|pehli|doosri|teesri|chauthi|rendavathu|moonavathu|\d+(?:st|nd|rd|th)|ground|basement)\b",
+            corrected_tail,
+            re.IGNORECASE,
+        ):
+            cleaned_prefix = re.sub(
+                r"\b(first|second|third|fourth|fifth|pehli|doosri|teesri|chauthi|\d+(?:st|nd|rd|th)|ground|basement(?:\s+\d+)?)\s*(?:floor|level|manzil|madi)?\b",
+                "",
+                cleaned_prefix,
+                flags=re.IGNORECASE,
+            )
+        merged = " ".join(f"{corrected_tail}. {cleaned_prefix}".split())
+        return merged, True
+
+    return corrected_tail, True
+
+
+def _normalize_vernacular(text: str) -> str:
+    """Normalize common Hinglish/Tanglish construction & logistics phrases for deterministic fallback."""
+    replacements = [
+        (r"\bpehli\s+manzil\b", "first floor"),
+        (r"\bdoosri\s+manzil\b", "second floor"),
+        (r"\bdusri\s+manzil\b", "second floor"),
+        (r"\bteesri\s+manzil\b", "third floor"),
+        (r"\btisri\s+manzil\b", "third floor"),
+        (r"\bchauthi\s+manzil\b", "fourth floor"),
+        (r"\brendavathu\s+madi\b", "second floor"),
+        (r"\bmoonavathu\s+madi\b", "third floor"),
+        (r"\bbijli\s+ki\s+(?:nangi\s+)?taar\b", "exposed electrical cables"),
+        (r"\bnangi\s+taar\b", "exposed electrical cables"),
+        (r"\bseedhi(?:yon)?\s*(?:ke\s+paas)?\b", "near staircase"),
+        (r"\bpakkathula\b", "near"),
+        (r"\bkhatarnak\b", "critical"),
+        (r"\baayirukku\b", "exposed"),
+        (r"\bgaadi\b", "truck"),
+        (r"\bderi\b", "delay"),
+        (r"\bbhejo\b", "assign"),
+        (r"\bpannunga\b", "assign"),
+        (r"\banuppunga\b", "assign"),
+    ]
+    out = text
+    for pat, repl in replacements:
+        out = re.sub(pat, repl, out, flags=re.IGNORECASE)
+    return out
 
 
 class OrchestrationService:
@@ -417,10 +536,14 @@ class OrchestrationService:
             auto_create_session=True,
         )
 
-    def _run_offline_rule_planner(self, user: UserContext, transcript: str, col: _RunCollector) -> str:
+    def _run_offline_rule_planner(
+        self, user: UserContext, transcript: str, col: _RunCollector, detected_lang: str = "English (en-IN)"
+    ) -> str:
         """Deterministic fallback planner used only when GEMINI_API_KEY is not configured."""
-        text = transcript.strip()
+        corrected_text, _was_corrected = _apply_spoken_corrections(transcript.strip())
+        text = _normalize_vernacular(corrected_text)
         lower = text.lower()
+        is_indic = detected_lang in {"Hinglish", "Hindi", "Tanglish", "Tamil"}
 
         # Check for planned-only agents
         planned_keywords = {
@@ -446,7 +569,17 @@ class OrchestrationService:
 
         # RouteSync detection
         is_logistics = any(
-            k in lower for k in ("shipment", "delivery", "truck", "freight", "rebar", "dispatch", "delay")
+            k in lower
+            for k in (
+                "shipment",
+                "delivery",
+                "truck",
+                "freight",
+                "rebar",
+                "dispatch",
+                "delay",
+                "maal",
+            )
         )
         if is_logistics:
             col.selected_agent = "routesync"
@@ -454,11 +587,19 @@ class OrchestrationService:
             col.category = "Delivery Exception"
             ship_match = re.search(r"\b(SHP[-_ ]?\d+)\b", text, re.IGNORECASE)
             shipment_id = ship_match.group(1).upper().replace(" ", "-") if ship_match else None
-            loc_match = re.search(r"\b(gate\s*\d+|bay\s*\d+|dock\s*\d+|sector\s*\d+|warehouse\s*\w+)\b", text, re.IGNORECASE)
+            loc_match = re.search(
+                r"\b(gate\s*\d+|bay\s*\d+|dock\s*\d+|sector\s*\d+|warehouse\s*\w+)\b",
+                text,
+                re.IGNORECASE,
+            )
             location = loc_match.group(1).title() if loc_match else ""
             if not location:
                 col.missing_fields = ["location"]
-                col.clarification_question = "Which gate, bay, or receiving location is affected by this shipment exception?"
+                col.clarification_question = (
+                    "Kripya batayein kaunse Gate, Bay ya Warehouse par shipment ruki hai?"
+                    if is_indic
+                    else "Which gate, bay, or receiving location is affected by this shipment exception?"
+                )
                 return col.clarification_question
 
             sev = Severity.HIGH if ("urgent" in lower or "critical" in lower) else Severity.MEDIUM
@@ -531,14 +672,29 @@ class OrchestrationService:
         if not location:
             col.missing_fields = ["location"]
             col.clarification_question = (
-                "Which block, floor, or site zone is this hazard located in?"
+                "Kripya batayein yeh hazard kis Block, Floor ya Zone mein hai?"
+                if is_indic
+                else "Which block, floor, or site zone is this hazard located in?"
             )
             return col.clarification_question
 
         # Hazard & specialty
         hazard_category = "General Safety"
         specialty_hint = "safety"
-        if any(k in lower for k in ("electrical", "cable", "wire", "voltage", "breaker", "spark", "electrician")):
+        if any(
+            k in lower
+            for k in (
+                "electrical",
+                "cable",
+                "wire",
+                "voltage",
+                "breaker",
+                "spark",
+                "electrician",
+                "bijli",
+                "taar",
+            )
+        ):
             hazard_category = "Electrical Hazard"
             specialty_hint = "electrical"
         elif any(k in lower for k in ("scaffold", "guardrail", "fall", "railing", "ladder")):
@@ -550,9 +706,15 @@ class OrchestrationService:
 
         col.category = hazard_category
 
-        if "critical" in lower or "exposed electrical" in lower or "live wire" in lower or "fire" in lower:
+        if (
+            "critical" in lower
+            or "exposed electrical" in lower
+            or "live wire" in lower
+            or "fire" in lower
+            or "urgent" in lower
+        ):
             sev = Severity.CRITICAL
-        elif "high" in lower or "urgent" in lower or "leak" in lower:
+        elif "high" in lower or "leak" in lower:
             sev = Severity.HIGH
         elif "low" in lower or "minor" in lower:
             sev = Severity.LOW
@@ -680,7 +842,12 @@ class OrchestrationService:
         voice_session_id: str | None = None,
         idempotency_key: str | None = None,
         auto_approve: bool = False,
+        language_hint: str = "auto",
+        asr_confidence: float = 1.0,
+        noise_level_db: float | None = None,
+        previous_execution_id: str | None = None,
     ) -> ExecutionRecord:
+        started_at = time.perf_counter()
         if idempotency_key:
             existing = self._repo.get_execution_by_idempotency(
                 user.org_id, user.scope, idempotency_key
@@ -688,6 +855,31 @@ class OrchestrationService:
             if existing:
                 return existing
 
+        # Handle conversational Undo / Revert command
+        lower_tx = transcript.strip().lower()
+        if any(
+            k in lower_tx
+            for k in ("undo last", "undo that", "cancel last", "revert last", "galti se")
+        ) or lower_tx in {"undo", "revert"}:
+            recent = self._repo.list_executions(user.org_id, user.scope, limit=10)
+            target = next(
+                (
+                    e
+                    for e in recent
+                    if e.execution_id == previous_execution_id
+                    or (e.status == ExecutionStatus.SUCCEEDED and not e.undone)
+                ),
+                None,
+            )
+            if target:
+                return await self.undo_execution(
+                    user,
+                    target.execution_id,
+                    reason=f"Voice undo instruction: {transcript}",
+                )
+
+        detected_lang = _detect_language(transcript, language_hint)
+        corrected_tx, was_corrected = _apply_spoken_corrections(transcript)
         settings = get_settings()
         now = utc_now_iso()
         execution_id = f"EXE-{uuid.uuid4().hex[:8].upper()}"
@@ -698,7 +890,11 @@ class OrchestrationService:
                 label="Voice Input Received",
                 status="completed",
                 timestamp=now,
-                detail=f"Instruction from {user.name} ({user.role.value})",
+                detail=(
+                    f"{detected_lang} · conf={int(asr_confidence * 100)}%"
+                    + (f" · noise={noise_level_db:.0f}dB" if noise_level_db is not None else "")
+                    + (" · spoken self-correction applied" if was_corrected else "")
+                ),
                 agent="supervisor",
             )
         ]
@@ -710,6 +906,10 @@ class OrchestrationService:
             user_id=user.user_id,
             user_name=user.name,
             transcript=transcript,
+            detected_language=detected_lang,
+            asr_confidence=asr_confidence,
+            noise_level_db=noise_level_db,
+            correction_of_execution_id=previous_execution_id if was_corrected else None,
             status=ExecutionStatus.RUNNING,
             timeline=timeline,
             idempotency_key=idempotency_key,
@@ -722,7 +922,7 @@ class OrchestrationService:
             agent="supervisor",
             action="Voice Instruction Received",
             status="Succeeded",
-            result=transcript[:220],
+            result=f"[{detected_lang}] {transcript[:200]}",
             execution_id=execution_id,
             voice_session_id=voice_session_id,
         )
@@ -732,6 +932,46 @@ class OrchestrationService:
             org_id=user.org_id,
             scope=user.scope.value,
         )
+
+        # Low-confidence noisy audio exception handling
+        if asr_confidence < 0.65:
+            msg = (
+                f"Background noise reduced speech confidence to {int(asr_confidence * 100)}%. "
+                f"To protect transaction safety, please repeat or confirm: \"{corrected_tx}\""
+            )
+            execution.status = ExecutionStatus.PENDING
+            execution.clarification_question = msg
+            execution.missing_fields = ["audio_confirmation"]
+            execution.assistant_response = msg
+            execution.latency_ms = max(1, round((time.perf_counter() - started_at) * 1000))
+            execution.updated_at = utc_now_iso()
+            execution.timeline.append(
+                ExecutionTimelineEvent(
+                    stage="NOISE_EXCEPTION_CHECK",
+                    label="Low-Confidence Audio Flagged",
+                    status="awaiting_approval",
+                    timestamp=utc_now_iso(),
+                    detail=msg,
+                    agent="supervisor",
+                )
+            )
+            self._repo.save_execution(execution)
+            await self._audit.log(
+                user,
+                agent="supervisor",
+                action="Low-Confidence Audio Flagged",
+                status="Pending",
+                result=msg,
+                execution_id=execution_id,
+                voice_session_id=voice_session_id,
+            )
+            await event_bus.publish(
+                "execution.updated",
+                execution.model_dump(mode="json"),
+                org_id=user.org_id,
+                scope=user.scope.value,
+            )
+            return execution
 
         collector = _RunCollector(user=user)
         token = _collector_var.set(collector)
@@ -745,7 +985,7 @@ class OrchestrationService:
                 session_id = voice_session_id or execution_id
                 content = types.Content(
                     role="user",
-                    parts=[types.Part.from_text(text=transcript)],
+                    parts=[types.Part.from_text(text=corrected_tx)],
                 )
                 async for event in runner.run_async(
                     user_id=user.user_id,
@@ -758,7 +998,9 @@ class OrchestrationService:
                             adk_reply_text = " ".join(text_parts).strip()
             else:
                 execution.ai_mode = "offline_rule_fallback"
-                adk_reply_text = self._run_offline_rule_planner(user, transcript, collector)
+                adk_reply_text = self._run_offline_rule_planner(
+                    user, transcript, collector, detected_lang=detected_lang
+                )
         except Exception as exc:
             self._update_agent_status(
                 user.org_id, AgentKey.SUPERVISOR, AgentStatus.ACTIVE, succeeded=False
@@ -804,6 +1046,7 @@ class OrchestrationService:
                 _collector_var.reset(token)
 
         # Record classification & specialist selection
+        execution.latency_ms = max(1, round((time.perf_counter() - started_at) * 1000))
         execution.intent = collector.intent
         execution.category = collector.category
         execution.urgency = collector.urgency
@@ -1247,3 +1490,130 @@ class OrchestrationService:
                 scope=user.scope.value,
             )
             return execution
+
+    async def undo_execution(
+        self, user: UserContext, execution_id: str, reason: str = ""
+    ) -> ExecutionRecord:
+        execution = self._repo.get_execution(user.org_id, user.scope, execution_id)
+        if not execution:
+            raise KeyError(f"Execution '{execution_id}' not found")
+        if execution.undone:
+            return execution
+
+        now = utc_now_iso()
+        if execution.created_incident_id:
+            self._repo.update_incident(
+                user.org_id,
+                user.scope,
+                execution.created_incident_id,
+                {
+                    "status": IncidentStatus.REJECTED,
+                    "verification_notes": f"Reverted by {user.name}: {reason or 'User undo'}",
+                },
+            )
+        for tid in execution.created_task_ids:
+            self._repo.update_task(
+                user.org_id,
+                user.scope,
+                tid,
+                {"status": TaskStatus.CANCELLED},
+            )
+
+        execution.undone = True
+        execution.undone_by = user.name
+        execution.undone_at = now
+        execution.status = ExecutionStatus.REJECTED
+        execution.updated_at = now
+        execution.assistant_response = (
+            f"Undone: reverted execution {execution_id}"
+            + (f" (incident {execution.created_incident_id} cancelled)" if execution.created_incident_id else "")
+            + "."
+        )
+        execution.timeline.append(
+            ExecutionTimelineEvent(
+                stage="TRANSACTION_UNDONE",
+                label="Transaction Undone",
+                status="failed",
+                timestamp=now,
+                detail=f"Reverted by {user.name}" + (f": {reason}" if reason else ""),
+                agent="supervisor",
+            )
+        )
+        self._repo.save_execution(execution)
+        await self._audit.log(
+            user,
+            agent="supervisor",
+            action="Execution Undone",
+            status="Rejected",
+            result=execution.assistant_response,
+            incident_id=execution.created_incident_id,
+            execution_id=execution_id,
+        )
+        await event_bus.publish(
+            "execution.updated",
+            execution.model_dump(mode="json"),
+            org_id=user.org_id,
+            scope=user.scope.value,
+        )
+        return execution
+
+    async def generate_multi_channel_brief(
+        self, user: UserContext, execution_id: str
+    ) -> MultiChannelBrief:
+        execution = self._repo.get_execution(user.org_id, user.scope, execution_id)
+        if not execution:
+            raise KeyError(f"Execution '{execution_id}' not found")
+
+        inc = (
+            self._repo.get_incident(user.org_id, user.scope, execution.created_incident_id)
+            if execution.created_incident_id
+            else None
+        )
+        assignee = next(
+            (a.target_person_name for a in execution.plan if a.target_person_name),
+            "Site Team",
+        )
+        loc = inc.location if inc else "Reported Site Zone"
+        title = inc.title if inc else execution.transcript[:80]
+        sev = inc.severity.value if inc else execution.urgency.value
+
+        settings = get_settings()
+        if settings.resolved_gemini_key:
+            try:
+                client = genai.Client(api_key=settings.resolved_gemini_key)
+                prompt = (
+                    f"Summarize this operational execution into 3 lines separated by |||:\n"
+                    f"1) Formal English HSE executive summary\n"
+                    f"2) Short Hinglish dispatch instruction for technician {assignee}\n"
+                    f"3) Concise 12-word radio/WhatsApp alert\n"
+                    f"Details: Incident={inc.incident_id if inc else execution.execution_id}, "
+                    f"Title={title}, Location={loc}, Severity={sev}, Status={execution.status.value}."
+                )
+                resp = client.models.generate_content(model=settings.gemini_model, contents=prompt)
+                parts = [p.strip() for p in (resp.text or "").split("|||")]
+                if len(parts) == 3 and all(parts):
+                    return MultiChannelBrief(
+                        execution_id=execution_id,
+                        executive_brief_en=parts[0],
+                        field_dispatch_hinglish=parts[1],
+                        radio_alert=parts[2],
+                        generated_at=utc_now_iso(),
+                    )
+            except Exception:
+                pass
+
+        return MultiChannelBrief(
+            execution_id=execution_id,
+            executive_brief_en=(
+                f"[{sev.upper()}] {inc.incident_id if inc else execution.execution_id}: "
+                f"{title} at {loc}. Status: {execution.status.value}. Assigned owner: {assignee}."
+            ),
+            field_dispatch_hinglish=(
+                f"{assignee} ji, {loc} par '{title}' ({sev}) report hua hai. "
+                f"Turant check karke safety isolation aur repair shuru karein."
+            ),
+            radio_alert=(
+                f"SITE ALERT [{sev.upper()}]: {title} @ {loc}. Owner: {assignee}."
+            ),
+            generated_at=utc_now_iso(),
+        )

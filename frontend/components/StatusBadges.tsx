@@ -46,6 +46,7 @@ export function StatusBadge({
     Pending: "bg-slate-100 text-slate-600 border-slate-200",
     Reported: "bg-slate-100 text-slate-600 border-slate-200",
     Rejected: "bg-red-50 text-red-700 border-red-200",
+    Undone: "bg-slate-100 text-slate-700 border-slate-300",
     Failed: "bg-red-50 text-red-700 border-red-200",
     Cancelled: "bg-slate-100 text-slate-500 border-slate-200",
   };

@@ -61,6 +61,12 @@ class AnalyticsOverview(BaseModel):
     agent_execution_success_rate: float
     total_executions: int
     pending_approvals: int
+    transactions_completed: int = 0
+    avg_latency_ms: int = 0
+    automation_rate_pct: float = 0.0
+    estimated_minutes_saved: int = 0
+    exceptions_caught: int = 0
+    languages_detected: list[str] = Field(default_factory=list)
     incidents_by_severity: dict[str, int]
     incidents_by_status: dict[str, int]
     incident_trends: list[dict[str, Any]]

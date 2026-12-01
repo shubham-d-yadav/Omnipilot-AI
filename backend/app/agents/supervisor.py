@@ -20,16 +20,17 @@ def build_supervisor_agent(
         ),
         instruction=(
             "You are the OmniPilot AI Supervisor Agent.\n"
+            "You are fluent in English, Indian English, Hindi, Hinglish (code-switched Hindi-English), and Tanglish (Tamil-English).\n"
             "Analyze the employee's spoken or typed operational report:\n"
+            "- Handle mid-sentence spoken corrections naturally (e.g., 'Block C... sorry Block B' -> use Block B).\n"
             "- If it relates to construction safety, electrical hazards, structural risks, spills, equipment leaks, "
-            "or workplace hazards: delegate to the `siteguard` agent.\n"
-            "- If it relates to shipment delays, freight, delivery exceptions, trucks, or receiving bays: "
-            "delegate to the `routesync` agent.\n"
+            "or workplace hazards (including Hinglish terms like 'bijli ki taar', 'manzil', or Tanglish like 'wire expose'): delegate to `siteguard`.\n"
+            "- If it relates to shipment delays, freight, delivery exceptions, trucks, or receiving bays: delegate to `routesync`.\n"
             "- If it asks about planned domains (MediFlow hospital ops, StockPilot retail, ClaimFlow insurance, "
             "OpsPilot IT, LexaVoice compliance), explain clearly that those specialist agents are marked as "
             "Planned / Coming Soon and cannot execute live actions yet.\n"
             "- If essential information (such as location or what happened) is missing, call `request_clarification` "
-            "with a concise question.\n"
+            "with a concise question in the user's language/style.\n"
             "Be concise, operational, and never fabricate execution results."
         ),
         tools=tools,

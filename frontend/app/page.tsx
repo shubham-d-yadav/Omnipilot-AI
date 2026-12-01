@@ -333,6 +333,52 @@ export default function OperationsOverviewPage() {
         })}
       </div>
 
+      {/* Commercial ROI, Latency & Vernacular Coverage Strip */}
+      <div className="bg-gradient-hero border border-[var(--border-hairline)] rounded-lg px-4 py-3 grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs shadow-xs">
+        <div>
+          <span className="font-mono-tech text-[10px] uppercase text-[var(--ink-muted)] block">
+            Workflows Automated
+          </span>
+          <span className="font-mono-tech text-sm font-semibold text-[var(--ink-primary)]">
+            {analytics?.transactions_completed ?? 0} ({analytics?.automation_rate_pct ?? 0}%)
+          </span>
+        </div>
+        <div>
+          <span className="font-mono-tech text-[10px] uppercase text-[var(--ink-muted)] block">
+            Manual Effort Saved
+          </span>
+          <span className="font-mono-tech text-sm font-semibold text-[#059669]">
+            {analytics?.estimated_minutes_saved ?? 0} mins
+          </span>
+        </div>
+        <div>
+          <span className="font-mono-tech text-[10px] uppercase text-[var(--ink-muted)] block">
+            Avg Response Latency
+          </span>
+          <span className="font-mono-tech text-sm font-semibold text-[var(--brand-primary)]">
+            {analytics?.avg_latency_ms ?? 0} ms
+          </span>
+        </div>
+        <div>
+          <span className="font-mono-tech text-[10px] uppercase text-[var(--ink-muted)] block">
+            Exceptions Guarded
+          </span>
+          <span className="font-mono-tech text-sm font-semibold text-[#D97706]">
+            {analytics?.exceptions_caught ?? 0} caught
+          </span>
+        </div>
+        <div className="col-span-2 sm:col-span-1">
+          <span className="font-mono-tech text-[10px] uppercase text-[var(--ink-muted)] block">
+            Vernacular Coverage
+          </span>
+          <span className="font-mono-tech text-xs font-medium text-[var(--ink-primary)] truncate block">
+            {analytics?.languages_detected?.length
+              ? analytics.languages_detected.join(", ")
+              : "en-IN, Hinglish, Tanglish"}
+          </span>
+        </div>
+      </div>
+
       {/* Primary Asymmetric Grid: Incident Matrix (Left 8) + 3D Agent Mesh (Right 4) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         {/* Incident Matrix */}

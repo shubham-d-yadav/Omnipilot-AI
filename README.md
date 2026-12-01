@@ -2,7 +2,31 @@
 
 **One voice. Multiple specialist agents. Verified enterprise actions.**
 
-OmniPilot AI is a voice-driven multi-agent enterprise automation platform built with **Next.js (TypeScript / Tailwind CSS)**, **FastAPI (Python)**, **Google Agent Development Kit (ADK)**, **Gemini / Gemini Live API**, and **Google Cloud Firestore** (with local SQLite persistence fallback when Firestore credentials are not configured).
+OmniPilot AI is a real-time, voice-driven multi-agent enterprise automation platform built with **Next.js (TypeScript / Tailwind CSS / Three.js)**, **FastAPI (Python)**, **Google Agent Development Kit (ADK)**, **Gemini / Gemini Live API**, and **Google Cloud Firestore** (with local SQLite persistence fallback when Firestore credentials are not configured).
+
+---
+
+## Problem Statement Alignment & Submission Brief
+
+### 1. Target User & Setting
+- **Primary Users**: Construction Site Engineers, HSE Safety Supervisors, and Logistics/Gate Dispatchers working hands-free in noisy, high-tempo environments (active construction blocks, crane pads, warehouses, and receiving gates).
+- **Language Reality**: Field teams naturally speak regional/code-switched speech (**Hinglish**, **Hindi**, **Tanglish**, **Indian English `en-IN`**) with mid-sentence corrections and background machinery noise.
+
+### 2. Operational Friction
+Field incidents and delivery exceptions currently rely on disconnected WhatsApp voice notes, phone calls, paper logs, and manual multi-app ticketing. Creating an incident, checking staff availability, assigning a corrective task, notifying the site manager, and maintaining an audit trail takes **10–15 minutes per event** and leads to missed handoffs or duplicate tickets.
+
+### 3. Action Execution Path
+1. **Speak**: Employee speaks in Hinglish, Tanglish, or English via `/voice` (Gemini Live API 16kHz PCM WebSocket `/ws/voice/live`, or browser SpeechRecognition + text fallback `/api/voice/process`).
+2. **Noise & Exception Guard**: Audio confidence (`asr_confidence < 0.65`) or missing details (e.g. location) pause execution and ask for confirmation/clarification before touching any database records.
+3. **Self-Correction & Classification**: Mid-sentence corrections (`"Block A... sorry Block D"`) resolve cleanly; the **Supervisor Agent** routes to **SiteGuard** (safety/HSE) or **RouteSync** (shipment delays).
+4. **Human-in-the-Loop Policy**: Critical incidents, personnel assignments, and escalations pause in `Awaiting Approval` until a `supervisor` or `admin` approves (or can be undone via `POST /api/executions/{id}/undo`).
+5. **Verified Persistence & Read-Back**: `VerificationService` reads back every created incident, task, and notification from the database, records `latency_ms` and immutable audit logs, updates the live dashboard via `/ws/events`, and speaks the verified result back.
+6. **Multi-Channel Output (Bonus)**: `POST /api/executions/{id}/brief` transforms verified executions into an **English Executive HSE Summary**, a **Hinglish Field Dispatch**, and a **Radio/WhatsApp Alert**.
+
+### 4. Commercial Viability & Unit Economics
+- **Time Saved**: Replaces ~12 minutes of manual multi-system entry with a sub-second / ~15-second voice workflow (tracked live on the Overview ROI strip as `estimated_minutes_saved`).
+- **Error & Duplicate Reduction**: Directory-verified personnel assignment, content + idempotency-key deduplication, and low-confidence audio gating prevent ghost assignments and duplicate tickets.
+- **Unit Economics at Scale**: At Gemini Flash / Live pricing, each multi-step voice transaction costs fractions of a cent while automating ₹150–₹400 worth of supervisor/coordinator manual effort per incident or dispatch.
 
 ---
 

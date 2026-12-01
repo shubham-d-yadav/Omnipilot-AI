@@ -32,20 +32,24 @@ interface ConversationTurn {
 
 const SAMPLE_COMMANDS = [
   {
-    label: "SiteGuard Critical Electrical Hazard",
-    text: "Block C, second floor. There are exposed electrical cables near the staircase. Register a critical safety incident and assign an electrician.",
+    label: "Hinglish Critical Safety (SiteGuard)",
+    text: "Bhai Block C doosri manzil par bijli ki nangi taar seedhi ke paas hai, critical safety incident register karo aur electrician bhejo.",
+  },
+  {
+    label: "Tanglish Electrical Alert (SiteGuard)",
+    text: "Block B third floor pakkathula electrical wire expose aayirukku, urgent electrician assign pannunga.",
+  },
+  {
+    label: "Mid-Sentence Spoken Correction",
+    text: "Block A first floor... sorry make that Block D fourth floor. Exposed electrical cables near staircase. Assign electrician.",
   },
   {
     label: "RouteSync Shipment Delay",
     text: "Shipment SHP-9021 is delayed by 90 minutes at Gate 3 receiving bay. Reassign delivery.",
   },
   {
-    label: "Missing Location Clarification",
-    text: "There are exposed electrical cables, please fix it.",
-  },
-  {
-    label: "Planned Agent Check (MediFlow)",
-    text: "Coordinate a hospital bed turnover in Ward 4.",
+    label: "Conversational Undo Last",
+    text: "Undo last action",
   },
 ];
 
@@ -54,7 +58,7 @@ interface BrowserSpeechRecognition {
   lang: string;
   interimResults: boolean;
   continuous: boolean;
-  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string; confidence?: number }> & { isFinal: boolean }> }) => void) | null;
   onerror: ((ev: { error: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void;
@@ -104,6 +108,8 @@ export default function VoiceCommandCentrePage() {
   } | null>(null);
   const [transcriptDraft, setTranscriptDraft] = useState("");
   const [liveInterim, setLiveInterim] = useState("");
+  const [speechLang, setSpeechLang] = useState("en-IN");
+  const [simulateNoise, setSimulateNoise] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [conversation, setConversation] = useState<ConversationTurn[]>([]);
@@ -148,6 +154,7 @@ export default function VoiceCommandCentrePage() {
   const playbackCtxRef = useRef<AudioContext | null>(null);
   const nextPlayTimeRef = useRef<number>(0);
   const liveTranscriptRef = useRef<string>("");
+  const asrConfidenceRef = useRef<number>(0.96);
 
   const loadExecutions = useCallback(async () => {
     try {
@@ -334,6 +341,10 @@ export default function VoiceCommandCentrePage() {
 
         const res = await processVoiceInstruction(identity, {
           transcript: cleaned,
+          language_hint: speechLang,
+          asr_confidence: simulateNoise ? 0.44 : asrConfidenceRef.current,
+          noise_level_db: simulateNoise ? 84.0 : Math.round(38 + audioLevel * 35),
+          previous_execution_id: activeExecution?.execution_id,
         });
         setActiveExecution(res.execution);
         setExecutions((prev) => [
@@ -361,7 +372,17 @@ export default function VoiceCommandCentrePage() {
         });
       }
     },
-    [identity, appendTurn, refreshSystemState, speakFallbackText, addToast]
+    [
+      identity,
+      speechLang,
+      simulateNoise,
+      audioLevel,
+      activeExecution,
+      appendTurn,
+      refreshSystemState,
+      speakFallbackText,
+      addToast,
+    ]
   );
 
   const startEnergyMeter = useCallback((stream: MediaStream) => {
@@ -535,21 +556,26 @@ export default function VoiceCommandCentrePage() {
       }
       const rec = new SpeechRec();
       recognitionRef.current = rec;
-      rec.lang = "en-US";
+      rec.lang = speechLang;
       rec.interimResults = true;
       rec.continuous = true;
 
       let finalBuffer = "";
       rec.onresult = (event) => {
         let interim = "";
+        let latestConf = 0.94;
         for (let i = 0; i < event.results.length; i++) {
           const r = event.results[i];
+          if (typeof r[0].confidence === "number" && r[0].confidence > 0) {
+            latestConf = r[0].confidence;
+          }
           if (r.isFinal) {
             finalBuffer += ` ${r[0].transcript}`;
           } else {
             interim += ` ${r[0].transcript}`;
           }
         }
+        asrConfidenceRef.current = latestConf;
         const combined = `${finalBuffer} ${interim}`.trim();
         liveTranscriptRef.current = combined;
         setLiveInterim(combined);
@@ -568,6 +594,7 @@ export default function VoiceCommandCentrePage() {
   }, [
     health,
     identity,
+    speechLang,
     startEnergyMeter,
     stopSpeaking,
     appendTurn,
@@ -612,11 +639,34 @@ export default function VoiceCommandCentrePage() {
         {/* Left Column: Voice Interaction Console */}
         <div className="lg:col-span-5 space-y-4">
           <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] rounded-lg p-5 space-y-4 shadow-sm">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
                 Voice Interaction Console
               </h2>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Voice recognition language"
+                  value={speechLang}
+                  onChange={(e) => setSpeechLang(e.target.value)}
+                  className="bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded-md px-2 py-1 text-[11px] font-mono-tech text-[var(--ink-primary)] cursor-pointer"
+                >
+                  <option value="en-IN">en-IN (Hinglish/IN)</option>
+                  <option value="hi-IN">hi-IN (Hindi)</option>
+                  <option value="ta-IN">ta-IN (Tamil/Tanglish)</option>
+                  <option value="en-US">en-US (English)</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setSimulateNoise((v) => !v)}
+                  className={`px-2 py-1 rounded-md border text-[11px] font-mono-tech cursor-pointer ${
+                    simulateNoise
+                      ? "bg-amber-50 border-amber-300 text-amber-800"
+                      : "border-[var(--border-hairline)] text-[var(--ink-secondary)]"
+                  }`}
+                  title="Test low-confidence noisy field exception"
+                >
+                  {simulateNoise ? "Noise Sim: ON" : "Noise Sim"}
+                </button>
                 <button
                   type="button"
                   onClick={() => setTtsEnabled((v) => !v)}

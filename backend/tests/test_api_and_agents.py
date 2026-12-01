@@ -309,3 +309,91 @@ def test_websocket_events_and_voice_live_fallback(client: TestClient):
         assert msg["type"] == "fallback_required"
         assert msg["mode"] == "speech_and_text_fallback"
 
+
+def test_hinglish_tanglish_correction_noise_undo_and_brief(client: TestClient):
+    # 1. Hinglish code-switched safety report
+    h_res = client.post(
+        "/api/voice/process",
+        json={
+            "transcript": "Bhai Block C doosri manzil par bijli ki nangi taar seedhi ke paas hai, critical safety incident register karo aur electrician bhejo.",
+            "auto_approve": True,
+        },
+    )
+    assert h_res.status_code == 200
+    h_exe = h_res.json()["execution"]
+    assert h_exe["detected_language"] == "Hinglish"
+    assert h_exe["selected_agent"] == "siteguard"
+    assert h_exe["urgency"] == "Critical"
+    assert h_exe["latency_ms"] >= 1
+    assert h_exe["status"] == "Succeeded"
+    assert h_exe["created_incident_id"].startswith("INC-")
+
+    # 2. Multi-channel brief (Bonus extension)
+    brief_res = client.post(f"/api/executions/{h_exe['execution_id']}/brief")
+    assert brief_res.status_code == 200
+    brief = brief_res.json()
+    assert "Block C" in brief["executive_brief_en"]
+    assert "ji" in brief["field_dispatch_hinglish"]
+    assert "SITE ALERT" in brief["radio_alert"]
+
+    # 3. Tanglish code-switched report
+    t_res = client.post(
+        "/api/voice/process",
+        json={
+            "transcript": "Block B third floor pakkathula electrical wire expose aayirukku, urgent electrician assign pannunga.",
+            "auto_approve": True,
+        },
+    )
+    assert t_res.status_code == 200
+    t_exe = t_res.json()["execution"]
+    assert t_exe["detected_language"] == "Tanglish"
+    assert t_exe["selected_agent"] == "siteguard"
+    assert t_exe["status"] == "Succeeded"
+
+    # 4. Mid-sentence spoken self-correction
+    c_res = client.post(
+        "/api/voice/process",
+        json={
+            "transcript": "Block A first floor... sorry make that Block D fourth floor. Exposed electrical cables near staircase. Assign electrician.",
+            "auto_approve": True,
+        },
+    )
+    assert c_res.status_code == 200
+    c_exe = c_res.json()["execution"]
+    inc = client.get(f"/api/incidents/{c_exe['created_incident_id']}").json()
+    assert "Block D" in inc["location"]
+    assert "Fourth Floor" in inc["location"]
+
+    # 5. Low-confidence noisy audio exception
+    n_res = client.post(
+        "/api/voice/process",
+        json={
+            "transcript": "Block C exposed wire...",
+            "asr_confidence": 0.42,
+            "noise_level_db": 84.0,
+        },
+    )
+    assert n_res.status_code == 200
+    assert n_res.json()["needs_clarification"] is True
+    assert "Background noise" in n_res.json()["spoken_response"]
+
+    # 6. Transaction Undo
+    u_res = client.post(
+        f"/api/executions/{c_exe['execution_id']}/undo",
+        json={"reason": "False alarm confirmed by supervisor"},
+    )
+    assert u_res.status_code == 200
+    assert u_res.json()["undone"] is True
+    reverted_inc = client.get(f"/api/incidents/{c_exe['created_incident_id']}").json()
+    assert reverted_inc["status"] == "Rejected"
+
+    # 7. Analytics ROI & language coverage check
+    an = client.get("/api/analytics/overview").json()
+    assert an["transactions_completed"] >= 2
+    assert an["estimated_minutes_saved"] >= 24
+    assert an["avg_latency_ms"] >= 1
+    assert an["exceptions_caught"] >= 2
+    assert "Hinglish" in an["languages_detected"]
+    assert "Tanglish" in an["languages_detected"]
+
+

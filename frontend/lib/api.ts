@@ -5,6 +5,7 @@ import type {
   ExecutionRecord,
   HealthResponse,
   IncidentRecord,
+  MultiChannelBrief,
   NotificationRecord,
   PaginatedResponse,
   PersonnelRecord,
@@ -216,6 +217,26 @@ export function rejectExecution(
   });
 }
 
+export function undoExecution(
+  identity: RequestIdentity,
+  executionId: string,
+  reason = ""
+) {
+  return apiFetch<ExecutionRecord>(`/api/executions/${executionId}/undo`, identity, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export function generateExecutionBrief(
+  identity: RequestIdentity,
+  executionId: string
+) {
+  return apiFetch<MultiChannelBrief>(`/api/executions/${executionId}/brief`, identity, {
+    method: "POST",
+  });
+}
+
 export function processVoiceInstruction(
   identity: RequestIdentity,
   payload: {
@@ -223,6 +244,10 @@ export function processVoiceInstruction(
     voice_session_id?: string;
     idempotency_key?: string;
     auto_approve?: boolean;
+    language_hint?: string;
+    asr_confidence?: number;
+    noise_level_db?: number;
+    previous_execution_id?: string;
   }
 ) {
   return apiFetch<VoiceProcessResponse>("/api/voice/process", identity, {

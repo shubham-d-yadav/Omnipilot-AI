@@ -14,6 +14,7 @@ from app.config import get_settings
 from app.models import (
     ApprovalDecisionRequest,
     ExecutionRecord,
+    MultiChannelBrief,
     UserContext,
     UserRole,
 )
@@ -87,3 +88,36 @@ async def reject_execution(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@router.post("/{execution_id}/undo", response_model=ExecutionRecord)
+@limiter.limit(settings.rate_limit_write)
+async def undo_execution(
+    request: Request,
+    execution_id: str,
+    payload: ApprovalDecisionRequest | None = None,
+    user: UserContext = Depends(
+        require_roles(UserRole.OPERATOR, UserRole.SUPERVISOR, UserRole.ADMIN)
+    ),
+    orchestrator: OrchestrationService = Depends(get_orchestrator),
+):
+    try:
+        return await orchestrator.undo_execution(
+            user, execution_id, reason=(payload.reason if payload else "")
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@router.post("/{execution_id}/brief", response_model=MultiChannelBrief)
+async def generate_execution_brief(
+    execution_id: str,
+    user: UserContext = Depends(get_user_context),
+    orchestrator: OrchestrationService = Depends(get_orchestrator),
+):
+    try:
+        return await orchestrator.generate_multi_channel_brief(user, execution_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

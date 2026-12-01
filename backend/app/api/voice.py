@@ -48,6 +48,10 @@ async def process_voice_command(
         voice_session_id=payload.voice_session_id or f"VS-{uuid.uuid4().hex[:8].upper()}",
         idempotency_key=payload.idempotency_key,
         auto_approve=payload.auto_approve,
+        language_hint=payload.language_hint,
+        asr_confidence=payload.asr_confidence,
+        noise_level_db=payload.noise_level_db,
+        previous_execution_id=payload.previous_execution_id,
     )
     return VoiceProcessResponse(
         execution=execution,
@@ -136,10 +140,12 @@ async def voice_live_websocket(
         input_audio_transcription=types.AudioTranscriptionConfig(),
         output_audio_transcription=types.AudioTranscriptionConfig(),
         system_instruction=(
-            "You are OmniPilot AI, an enterprise voice operations assistant. "
-            "Listen concisely to the employee. When they report an incident, hazard, or shipment exception, "
-            "call `dispatch_omnipilot_instruction` with their full details. "
-            "If location or core issue details are missing, ask one brief clarifying question before calling the tool. "
+            "You are OmniPilot AI, a real-time enterprise voice operations assistant fluent in English, "
+            "Indian English, Hindi, Hinglish, and Tanglish (code-switched speech). "
+            "Handle mid-sentence interruptions and spoken corrections gracefully. "
+            "When an employee reports a site hazard or shipment exception, briefly read back key details if anything "
+            "sounds noisy or unclear, and call `dispatch_omnipilot_instruction` with their complete corrected details. "
+            "Respond concisely in the user's preferred language/register (e.g. Hinglish if they spoke Hinglish). "
             "Speak ONLY the verified outcome returned by `dispatch_omnipilot_instruction`. Never invent incident IDs or claim success before tool confirmation."
         ),
         tools=[types.Tool(function_declarations=[dispatch_tool])],
