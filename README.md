@@ -1,0 +1,116 @@
+# OmniPilot AI
+
+**One voice. Multiple specialist agents. Verified enterprise actions.**
+
+OmniPilot AI is a voice-driven multi-agent enterprise automation platform built with **Next.js (TypeScript / Tailwind CSS)**, **FastAPI (Python)**, **Google Agent Development Kit (ADK)**, **Gemini / Gemini Live API**, and **Google Cloud Firestore** (with local SQLite persistence fallback when Firestore credentials are not configured).
+
+---
+
+## Architecture Overview
+
+1. **Voice Command Centre (`/voice`)**
+   - Supports bidirectional **Gemini Live API** audio streaming (`WS /ws/voice/live`, 16kHz PCM input -> 24kHz PCM output + live tool calls).
+   - Automatically switches to a clearly labeled **Browser Speech Recognition / Text + SpeechSynthesis fallback** (`POST /api/voice/process`) when Gemini credentials are unset.
+   - Circular reactive `VoiceOrb` driven by real Web Audio API `AnalyserNode` microphone energy across 7 operational states (`idle`, `listening`, `processing`, `agent_execution`, `speaking`, `completed`, `error`).
+
+2. **Multi-Agent Orchestration (`backend/app/agents/`)**
+   - **Supervisor Agent** (`supervisor.py`): Interprets instructions, classifies intent and urgency, detects missing parameters, delegates to specialists, enforces human-in-the-loop approval policy, and triggers verification.
+   - **SiteGuard** (`siteguard.py`): Construction-site safety & HSE specialist (hazards, severity, verified personnel assignment, corrective tasks, critical escalations).
+   - **RouteSync** (`routesync.py`): Logistics & delivery exception specialist (shipment ID extraction, delay intake, fleet reassignment tasks).
+   - **Planned Extensions**: `MediFlow`, `StockPilot`, `ClaimFlow`, `OpsPilot`, and `LexaVoice` are explicitly labeled `Planned` and disabled from live execution.
+
+3. **Execution Verification Engine (`backend/app/services/verification_service.py`)**
+   - Every consequential write (incidents, tasks, notifications) is read back directly from the persistence layer after creation/update to verify record existence, org isolation, and field integrity before reporting success.
+
+4. **Human-in-the-Loop Governance & RBAC**
+   - Critical incidents, personnel assignments, and manager notifications respect configurable approval policies (`Awaiting Approval` -> Supervisor/Admin `Approve` or `Reject`).
+   - Role-based enforcement (`supervisor`, `admin`, `operator`, `auditor`) in demo auth mode.
+   - Notifications without a configured `NOTIFICATION_WEBHOOK_URL` are explicitly recorded as `simulated_no_provider`.
+
+5. **Database & Scope Isolation**
+   - **Cloud Firestore** (`FirestoreRepository`) using org-isolated subcollections (`organisations/{org_id}/...`), server timestamps, and `@firestore.transactional` idempotency. Security rules in `firestore.rules` and indexes in `firestore.indexes.json`.
+   - **Local SQLite** (`LocalSQLiteRepository`) fallback when `DATA_BACKEND=auto` and no GCP/Firestore credentials are present, explicitly reported in `/api/health` and Settings.
+   - Strict separation between `live` and `demo` workspace scopes.
+
+---
+
+## Required External Credentials
+
+Copy `.env.example` to `backend/.env` (never commit secrets):
+
+- `GEMINI_API_KEY`: Required for live Google ADK LLM orchestration and Gemini Live bidirectional voice. Without it, the backend runs in `offline_rule_fallback` mode and surfaces that status in the UI.
+- `GOOGLE_CLOUD_PROJECT` & `GOOGLE_APPLICATION_CREDENTIALS` (or `FIRESTORE_EMULATOR_HOST`): Required for Google Cloud Firestore. Without them and with `DATA_BACKEND=auto`, the backend uses persistent local SQLite and reports `local_sqlite` in `/api/health`.
+- `NOTIFICATION_WEBHOOK_URL` (optional): Webhook endpoint for external alert delivery.
+
+---
+
+## Local Setup & Running
+
+### 1. Backend (FastAPI + Python 3.12)
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+API docs available at `http://localhost:8000/docs`.
+
+### 2. Frontend (Next.js)
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+### 3. Running Tests
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+```powershell
+cd frontend
+npm run build
+```
+
+---
+
+## API Endpoints Summary
+
+- `GET /api/health` — Backend, database mode, AI mode, and notification provider status
+- `GET /api/incidents`, `POST /api/incidents`, `GET /api/incidents/{id}`, `PATCH /api/incidents/{id}`
+- `GET /api/tasks`, `POST /api/tasks`, `PATCH /api/tasks/{id}`
+- `GET /api/agents`, `GET /api/personnel`
+- `GET /api/analytics/overview`
+- `GET /api/activity`, `GET /api/notifications`
+- `GET /api/executions`, `GET /api/executions/{id}`, `POST /api/executions/{id}/approve`, `POST /api/executions/{id}/reject`
+- `POST /api/voice/process`
+- `GET /api/settings`, `PATCH /api/settings`, `POST /api/demo/reset`
+- `WS /ws/events` — Real-time dashboard and execution updates
+- `WS /ws/voice/live` — Bidirectional Gemini Live voice proxy
+
+---
+
+## Docker & Cloud Run Deployment
+
+1. Build & run locally with Docker Compose:
+   ```bash
+   docker compose up --build
+   ```
+2. Deploy backend to Google Cloud Run:
+   ```bash
+   gcloud run deploy omnipilot-backend \
+     --source ./backend \
+     --region us-central1 \
+     --allow-unauthenticated \
+     --set-env-vars DATA_BACKEND=firestore,GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
+   ```
+3. Deploy Firestore security rules & indexes:
+   ```bash
+   firebase deploy --only firestore:rules,firestore:indexes
+   ```

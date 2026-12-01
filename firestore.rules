@@ -1,0 +1,81 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions for organisation-isolated multi-tenant access
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function belongsToOrg(orgId) {
+      return isAuthenticated() && request.auth.token.org_id == orgId;
+    }
+
+    function hasRole(role) {
+      return isAuthenticated() && request.auth.token.role == role;
+    }
+
+    function isSupervisorOrAdmin(orgId) {
+      return belongsToOrg(orgId) && (hasRole('supervisor') || hasRole('admin'));
+    }
+
+    // Never expose raw secrets or API keys in Firestore documents
+    function hasNoSecrets() {
+      return !('api_key' in request.resource.data)
+        && !('gemini_api_key' in request.resource.data)
+        && !('secret' in request.resource.data);
+    }
+
+    match /organisations/{orgId} {
+      allow read: if belongsToOrg(orgId);
+      allow write: if isSupervisorOrAdmin(orgId) && hasNoSecrets();
+
+      match /incidents/{incidentId} {
+        allow read: if belongsToOrg(orgId);
+        allow create: if belongsToOrg(orgId) && hasNoSecrets();
+        allow update: if isSupervisorOrAdmin(orgId) && hasNoSecrets();
+        allow delete: if false; // Audit preservation
+      }
+
+      match /tasks/{taskId} {
+        allow read: if belongsToOrg(orgId);
+        allow create, update: if belongsToOrg(orgId) && hasNoSecrets();
+        allow delete: if false;
+      }
+
+      match /executions/{executionId} {
+        allow read: if belongsToOrg(orgId);
+        allow create: if belongsToOrg(orgId) && hasNoSecrets();
+        allow update: if isSupervisorOrAdmin(orgId) && hasNoSecrets();
+        allow delete: if false;
+      }
+
+      match /activity_logs/{eventId} {
+        allow read: if belongsToOrg(orgId);
+        allow create: if belongsToOrg(orgId) && hasNoSecrets();
+        allow update, delete: if false; // Immutable audit log
+      }
+
+      match /notifications/{notificationId} {
+        allow read: if belongsToOrg(orgId);
+        allow create: if belongsToOrg(orgId) && hasNoSecrets();
+        allow update, delete: if false;
+      }
+
+      match /personnel/{personId} {
+        allow read: if belongsToOrg(orgId);
+        allow write: if isSupervisorOrAdmin(orgId) && hasNoSecrets();
+      }
+
+      match /agents/{agentId} {
+        allow read: if belongsToOrg(orgId);
+        allow write: if isSupervisorOrAdmin(orgId) && hasNoSecrets();
+      }
+
+      match /idempotency_keys/{keyId} {
+        allow read, create: if belongsToOrg(orgId);
+        allow update, delete: if false;
+      }
+    }
+  }
+}
