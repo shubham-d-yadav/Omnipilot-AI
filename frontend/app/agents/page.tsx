@@ -37,70 +37,70 @@ export default function AgentsPage() {
   const plannedAgents = agents.filter((a) => !a.implemented);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Implemented ADK Agents */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+          <h2 className="type-section text-[#0F172A]">
             Active Production Agents (Google ADK)
           </h2>
-          <p className="text-xs text-[var(--ink-secondary)]">
+          <p className="type-body mt-1">
             Verified multi-agent orchestration with live backend tools and database verification.
           </p>
         </div>
 
         {loading && agents.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-44 bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg animate-pulse" />
+              <div key={i} className="h-52 card-gradient border border-slate-200/90 rounded-2xl animate-pulse" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {activeAgents.map((ag) => (
               <div
                 key={ag.agent_key}
-                className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg p-5 flex flex-col justify-between space-y-4"
+                className="card-gradient border border-slate-200/90 rounded-2xl p-6 flex flex-col justify-between space-y-5"
               >
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded bg-[var(--brand-navy)] text-white flex items-center justify-center">
-                        <Bot className="w-4 h-4 text-[var(--accent-action)]" />
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-100 border border-indigo-200/80 text-[#2563EB] flex items-center justify-center shrink-0">
+                        <Bot className="w-5 h-5" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+                        <h3 className="type-card-title text-[#0F172A]">
                           {ag.name}
                         </h3>
-                        <p className="text-[11px] text-[var(--ink-secondary)]">{ag.domain}</p>
+                        <p className="text-[14px] text-[#475569]">{ag.domain}</p>
                       </div>
                     </div>
                     <AgentStatusBadge status={ag.status} />
                   </div>
 
-                  <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
+                  <p className="text-[16px] text-[#475569] leading-relaxed">
                     {ag.description}
                   </p>
 
-                  <ul className="space-y-1">
+                  <ul className="space-y-2">
                     {ag.capabilities.map((cap) => (
                       <li
                         key={cap}
-                        className="flex items-center gap-1.5 text-xs text-[var(--ink-primary)]"
+                        className="flex items-center gap-2 text-[15px] text-[#0F172A]"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[var(--status-success)] shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-[var(--status-success)] shrink-0" />
                         <span>{cap}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-[11px] font-mono-tech text-[var(--ink-secondary)]">
+                <div className="pt-4 border-t border-slate-200/80 flex items-center justify-between text-[14px] text-[#475569] tabular-nums">
                   <span>
                     Runs: {ag.executions_total} ({ag.executions_succeeded} ok /{" "}
                     {ag.executions_failed} err)
                   </span>
-                  <span className="text-[var(--status-success)] font-medium">Implemented</span>
+                  <span className="text-[#059669] font-medium">Implemented</span>
                 </div>
               </div>
             ))}
@@ -109,35 +109,35 @@ export default function AgentsPage() {
       </section>
 
       {/* Planned Extensions */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+          <h2 className="type-section text-[#0F172A]">
             Planned Specialist Extensions
           </h2>
-          <p className="text-xs text-[var(--ink-secondary)]">
-            Roadmap domain agents — explicitly marked Planned and disabled from live execution.
+          <p className="type-body mt-1">
+            Roadmap domain agents - marked Planned and disabled from live execution.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           {plannedAgents.map((ag) => (
             <div
               key={ag.agent_key}
-              className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg p-4 space-y-2.5 opacity-90"
+              className="card-gradient border border-slate-200/90 rounded-2xl p-5 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[var(--ink-primary)]">
+                <span className="text-[20px] font-medium text-[#0F172A]">
                   {ag.name}
                 </span>
                 <AgentStatusBadge status={ag.status} />
               </div>
-              <p className="text-[11px] font-medium text-[var(--brand-primary)]">{ag.domain}</p>
-              <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
+              <p className="text-[14px] font-medium text-[#2563EB]">{ag.domain}</p>
+              <p className="text-[15px] text-[#475569] leading-relaxed">
                 {ag.description}
               </p>
-              <div className="pt-2 border-t border-[var(--border-hairline)] flex items-center gap-1 text-[10px] font-mono-tech text-[var(--ink-secondary)]">
-                <Clock className="w-3 h-3" />
-                Coming Soon — Roadmap
+              <div className="pt-3 border-t border-slate-200/80 flex items-center gap-1.5 text-[13px] text-[#64748B]">
+                <Clock className="w-3.5 h-3.5" />
+                Planned - Roadmap
               </div>
             </div>
           ))}
@@ -145,54 +145,81 @@ export default function AgentsPage() {
       </section>
 
       {/* Verified Personnel Directory */}
-      <section className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-[var(--brand-primary)]" />
+      <section className="card-gradient border border-slate-200/90 rounded-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Users className="w-5 h-5 text-[#2563EB] shrink-0" />
             <div>
-              <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+              <h2 className="type-card-title text-[#0F172A]">
                 Verified Personnel Directory
               </h2>
-              <p className="text-xs text-[var(--ink-secondary)]">
+              <p className="text-[15px] text-[#475569]">
                 Agents can only assign specialists present in this persisted directory.
               </p>
             </div>
           </div>
-          <span className="font-mono-tech text-xs text-[var(--ink-secondary)]">
+          <span className="text-[15px] text-[#475569] tabular-nums">
             {personnel.length} specialists
           </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+        <div className="md:hidden divide-y divide-slate-200/70">
+          {personnel.map((p) => (
+            <div key={p.person_id} className="p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[14px] font-medium text-[#2563EB] tabular-nums">
+                  {p.person_id}
+                </span>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[13px] font-medium border ${
+                    p.available
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : "bg-slate-100 text-slate-600 border-slate-200"
+                  }`}
+                >
+                  {p.available ? "On Shift" : "Unavailable"}
+                </span>
+              </div>
+              <p className="text-[16px] font-medium text-[#0F172A]">
+                {p.name} <span className="text-[#475569] font-normal">· {p.role}</span>
+              </p>
+              <p className="text-[13px] text-[#475569]">
+                {p.department} · {p.shift}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-left border-collapse text-[14px]">
             <thead>
-              <tr className="border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60 text-[11px] font-mono-tech uppercase text-[var(--ink-secondary)]">
-                <th className="py-2.5 px-4">ID</th>
-                <th className="py-2.5 px-4">Name</th>
-                <th className="py-2.5 px-4">Role</th>
-                <th className="py-2.5 px-4">Department</th>
-                <th className="py-2.5 px-4">Shift</th>
-                <th className="py-2.5 px-4">Availability</th>
+              <tr className="border-b border-slate-200/80 bg-slate-50/70 text-[12px] uppercase tracking-wider text-[#64748B]">
+                <th className="py-3 px-4 font-medium">ID</th>
+                <th className="py-3 px-4 font-medium">Name</th>
+                <th className="py-3 px-4 font-medium">Role</th>
+                <th className="py-3 px-4 font-medium">Department</th>
+                <th className="py-3 px-4 font-medium">Shift</th>
+                <th className="py-3 px-4 font-medium">Availability</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border-hairline)]">
+            <tbody className="divide-y divide-slate-200/70">
               {personnel.map((p) => (
-                <tr key={p.person_id}>
-                  <td className="py-2.5 px-4 font-mono-tech text-[var(--brand-primary)]">
+                <tr key={p.person_id} className="hover:bg-blue-50/40">
+                  <td className="py-3 px-4 text-[#2563EB] font-medium tabular-nums">
                     {p.person_id}
                   </td>
-                  <td className="py-2.5 px-4 font-medium text-[var(--ink-primary)]">{p.name}</td>
-                  <td className="py-2.5 px-4 text-[var(--ink-primary)]">{p.role}</td>
-                  <td className="py-2.5 px-4 text-[var(--ink-secondary)]">{p.department}</td>
-                  <td className="py-2.5 px-4 font-mono-tech text-[11px] text-[var(--ink-secondary)]">
+                  <td className="py-3 px-4 font-medium text-[#0F172A]">{p.name}</td>
+                  <td className="py-3 px-4 text-[#0F172A]">{p.role}</td>
+                  <td className="py-3 px-4 text-[#475569]">{p.department}</td>
+                  <td className="py-3 px-4 text-[14px] text-[#475569]">
                     {p.shift}
                   </td>
-                  <td className="py-2.5 px-4">
+                  <td className="py-3 px-4">
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border ${
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[13px] font-medium border ${
                         p.available
-                          ? "bg-[#27856A]/10 text-[var(--status-success)] border-[#27856A]/25"
-                          : "bg-[#69717C]/10 text-[var(--ink-secondary)] border-[var(--border-hairline)]"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-slate-100 text-slate-600 border-slate-200"
                       }`}
                     >
                       {p.available ? "On Shift" : "Unavailable"}

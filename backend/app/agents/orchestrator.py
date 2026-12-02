@@ -1328,7 +1328,7 @@ class OrchestrationService:
                             label="Incident Created",
                             status="completed" if ver_res.verified else "failed",
                             timestamp=utc_now_iso(),
-                            detail=f"{inc.incident_id} ({inc.severity.value}) — {inc.location}",
+                            detail=f"{inc.incident_id} ({inc.severity.value}) - {inc.location}",
                             agent=execution.selected_agent,
                         )
                     )
@@ -1427,7 +1427,7 @@ class OrchestrationService:
                 )
             if execution.notification_ids:
                 parts.append(
-                    "logged manager escalation (simulated local dispatch — no SMS/webhook configured)"
+                    "logged manager escalation (simulated local dispatch - no SMS/webhook configured)"
                     if not get_settings().notification_webhook_url
                     else "dispatched manager notification"
                 )

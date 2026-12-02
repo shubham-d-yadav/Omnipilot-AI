@@ -30,3 +30,8 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Presentation & Office lock files
+*.pptx
+*.ppt
+~$*

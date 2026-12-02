@@ -5,21 +5,19 @@ import type { AnalyticsOverview } from "@/lib/types";
 
 function EmptyChart({ label }: { label: string }) {
   return (
-    <div className="h-44 flex flex-col items-center justify-center text-center border border-dashed border-[var(--border-hairline)] rounded-md bg-[var(--surface-subtle)]/50 px-4">
-      <BarChart3 className="w-5 h-5 text-[var(--ink-muted)] mb-2" />
-      <p className="text-xs font-medium text-[var(--ink-primary)]">
-        No data recorded yet
-      </p>
-      <p className="text-xs text-[var(--ink-secondary)] mt-0.5">{label}</p>
+    <div className="h-44 flex flex-col items-center justify-center text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/70 px-4">
+      <BarChart3 className="w-5 h-5 text-[#64748B] mb-2" />
+      <p className="text-[16px] font-medium text-[#0F172A]">No data recorded yet</p>
+      <p className="text-[14px] text-[#475569] mt-0.5">{label}</p>
     </div>
   );
 }
 
 export function SeverityBreakdownChart({ data }: { data: Record<string, number> }) {
   const entries = [
-    { label: "Critical", value: data.Critical || 0, color: "#EF4444" },
-    { label: "High", value: data.High || 0, color: "#F97343" },
-    { label: "Medium", value: data.Medium || 0, color: "#F59E0B" },
+    { label: "Critical", value: data.Critical || 0, color: "#DC2626" },
+    { label: "High", value: data.High || 0, color: "#EA580C" },
+    { label: "Medium", value: data.Medium || 0, color: "#D97706" },
     { label: "Low", value: data.Low || 0, color: "#64748B" },
   ];
   const total = entries.reduce((acc, e) => acc + e.value, 0);
@@ -33,15 +31,13 @@ export function SeverityBreakdownChart({ data }: { data: Record<string, number> 
         const pct = total > 0 ? Math.round((item.value / total) * 100) : 0;
         return (
           <div key={item.label} className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[var(--ink-primary)]">
-                {item.label}
-              </span>
-              <span className="font-mono-tech text-[var(--ink-secondary)]">
+            <div className="flex items-center justify-between text-[15px]">
+              <span className="font-medium text-[#0F172A]">{item.label}</span>
+              <span className="text-[#475569]">
                 {item.value} ({pct}%)
               </span>
             </div>
-            <div className="h-2 w-full bg-[var(--surface-subtle)] rounded-full overflow-hidden border border-[var(--border-hairline)]">
+            <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{
@@ -68,25 +64,23 @@ export function StatusBreakdownChart({ data }: { data: Record<string, number> })
 
   const colorMap: Record<string, string> = {
     Reported: "#64748B",
-    "Awaiting Approval": "#F59E0B",
-    Assigned: "#38BDF8",
-    "In Progress": "#F97343",
-    Resolved: "#10B981",
-    Verified: "#10B981",
-    Rejected: "#EF4444",
+    "Awaiting Approval": "#D97706",
+    Assigned: "#2563EB",
+    "In Progress": "#EA580C",
+    Resolved: "#059669",
+    Verified: "#059669",
+    Rejected: "#DC2626",
   };
 
   return (
     <div className="space-y-3 pt-1">
       {entries.map(([status, count]) => {
         const pct = Math.round((count / total) * 100);
-        const col = colorMap[status] || "#38BDF8";
+        const col = colorMap[status] || "#2563EB";
         return (
-          <div key={status} className="flex items-center gap-3 text-xs">
-            <span className="w-28 truncate text-[var(--ink-primary)] font-medium">
-              {status}
-            </span>
-            <div className="flex-1 h-2 bg-[var(--surface-subtle)] rounded-full overflow-hidden border border-[var(--border-hairline)]">
+          <div key={status} className="flex items-center gap-3 text-[15px]">
+            <span className="w-28 truncate text-[#0F172A] font-medium">{status}</span>
+            <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{
@@ -95,9 +89,7 @@ export function StatusBreakdownChart({ data }: { data: Record<string, number> })
                 }}
               />
             </div>
-            <span className="w-8 text-right font-mono-tech text-[var(--ink-secondary)]">
-              {count}
-            </span>
+            <span className="w-8 text-right text-[#475569]">{count}</span>
           </div>
         );
       })}
@@ -139,21 +131,21 @@ export function TrendBarChart({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--ink-secondary)]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#475569]">
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <span className="w-2.5 h-2.5 rounded-xs bg-[#38BDF8]" />
+          <span className="w-2.5 h-2.5 rounded-xs bg-[#2563EB]" />
           Incidents
         </span>
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <span className="w-2.5 h-2.5 rounded-xs bg-[#EF4444]" />
+          <span className="w-2.5 h-2.5 rounded-xs bg-[#DC2626]" />
           Critical
         </span>
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <span className="w-2.5 h-2.5 rounded-xs bg-[#10B981]" />
+          <span className="w-2.5 h-2.5 rounded-xs bg-[#059669]" />
           Tasks Done
         </span>
       </div>
-      <div className="h-36 flex items-end gap-3 border-b border-[var(--border-hairline)] pb-2 pt-4 px-1 overflow-x-auto">
+      <div className="h-36 flex items-end gap-3 border-b border-slate-200 pb-2 pt-4 px-1 overflow-x-auto">
         {dates.map((dt) => {
           const inc = incMap.get(dt);
           const tsk = taskMap.get(dt);
@@ -164,24 +156,22 @@ export function TrendBarChart({
             <div key={dt} className="flex flex-col items-center gap-1.5 min-w-[48px]">
               <div className="h-24 flex items-end gap-1.5">
                 <div
-                  className="w-3 bg-gradient-to-t from-[#0284C7] to-[#38BDF8] rounded-t-sm transition-all"
-                  style={{ height: `${Math.max(inc?.total ? 10 : 3, incH)}%` }}
+                  className="w-3.5 bg-gradient-to-t from-[#1D4ED8] to-[#60A5FA] rounded-t-md transition-all"
+                  style={{ height: `${Math.max(inc?.total ? 24 : 6, incH)}%` }}
                   title={`${dt}: ${inc?.total || 0} incidents`}
                 />
                 <div
-                  className="w-3 bg-gradient-to-t from-[#DC2626] to-[#EF4444] rounded-t-sm transition-all"
-                  style={{ height: `${Math.max(inc?.critical ? 10 : 3, critH)}%` }}
+                  className="w-3.5 bg-gradient-to-t from-[#DC2626] to-[#F87171] rounded-t-md transition-all"
+                  style={{ height: `${Math.max(inc?.critical ? 24 : 6, critH)}%` }}
                   title={`${dt}: ${inc?.critical || 0} critical`}
                 />
                 <div
-                  className="w-3 bg-gradient-to-t from-[#059669] to-[#10B981] rounded-t-sm transition-all"
-                  style={{ height: `${Math.max(tsk?.completed ? 10 : 3, compH)}%` }}
+                  className="w-3.5 bg-gradient-to-t from-[#059669] to-[#34D399] rounded-t-md transition-all"
+                  style={{ height: `${Math.max(tsk?.completed ? 24 : 6, compH)}%` }}
                   title={`${dt}: ${tsk?.completed || 0} tasks completed`}
                 />
               </div>
-              <span className="text-[10px] font-mono-tech text-[var(--ink-secondary)]">
-                {dt.slice(5)}
-              </span>
+              <span className="text-[13px] text-[#475569]">{dt.slice(5)}</span>
             </div>
           );
         })}
@@ -208,23 +198,19 @@ export function AgentStatsChart({
         return (
           <div
             key={row.agent}
-            className="flex items-center justify-between border border-[var(--border-hairline)] rounded-md px-3 py-2.5 bg-[var(--surface-subtle)]/60"
+            className="flex items-center justify-between gap-3 border border-slate-200/90 rounded-xl px-3.5 py-2.5 bg-gradient-to-r from-white to-[#F4F7FF]"
           >
-            <div>
-              <p className="text-xs font-semibold text-[var(--ink-primary)] uppercase tracking-wide">
+            <div className="min-w-0">
+              <p className="text-[15px] font-medium text-[#0F172A] capitalize">
                 {row.agent}
               </p>
-              <p className="text-[11px] font-mono-tech text-[var(--ink-secondary)]">
-                {row.succeeded} ok · {row.awaiting} awaiting · {row.failed} failed
+              <p className="text-[13px] text-[#475569]">
+                {row.succeeded} ok · {row.awaiting} awaiting · {row.failed} err
               </p>
             </div>
-            <div className="text-right">
-              <p className="text-sm font-semibold font-mono-tech text-[var(--brand-primary)]">
-                {rate}%
-              </p>
-              <p className="text-[10px] text-[var(--ink-secondary)]">
-                {row.total} runs
-              </p>
+            <div className="text-right shrink-0 whitespace-nowrap tabular-nums">
+              <p className="text-[18px] font-medium text-[#2563EB]">{rate}%</p>
+              <p className="text-[13px] text-[#475569]">{row.total} runs</p>
             </div>
           </div>
         );

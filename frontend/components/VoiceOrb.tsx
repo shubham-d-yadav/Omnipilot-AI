@@ -39,7 +39,7 @@ const STATE_META: Record<
   },
   listening: {
     label: "Listening",
-    sublabel: "Live microphone capture active — speak naturally",
+    sublabel: "Live microphone capture active - speak naturally",
     ringColor: "#F07845",
     coreBg: "#F07845",
     coreText: "#FFFFFF",
@@ -60,7 +60,7 @@ const STATE_META: Record<
   },
   speaking: {
     label: "Speaking Response",
-    sublabel: "Delivering verified outcome — click to interrupt",
+    sublabel: "Delivering verified outcome - click to interrupt",
     ringColor: "#27856A",
     coreBg: "#27856A",
     coreText: "#FFFFFF",
@@ -181,7 +181,7 @@ export function VoiceOrb({
           {state === "speaking" && <Volume2 className="w-8 h-8" />}
           {state === "completed" && <Check className="w-8 h-8" />}
           {state === "error" && <AlertTriangle className="w-8 h-8" />}
-          <span className="text-[10px] font-mono-tech uppercase tracking-wider mt-1.5">
+          <span className="text-[12px] font-medium uppercase tracking-wider mt-1.5">
             {isListening
               ? "Stop"
               : isSpeaking
@@ -200,9 +200,9 @@ export function VoiceOrb({
             className="w-2 h-2 rounded-full"
             style={{ backgroundColor: meta.ringColor }}
           />
-          <p className="text-sm font-semibold text-[#171A1F]">{meta.label}</p>
+          <p className="text-[16px] font-medium text-[#0F172A]">{meta.label}</p>
         </div>
-        <p className="text-xs text-[#69717C]">{meta.sublabel}</p>
+        <p className="text-[14px] text-[#475569]">{meta.sublabel}</p>
         {state === "error" && (
           <p className="inline-flex items-center gap-1 text-[11px] text-[#C94D4D]">
             <MicOff className="w-3 h-3" /> Check microphone permission or use typed input

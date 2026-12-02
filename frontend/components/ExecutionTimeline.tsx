@@ -135,63 +135,57 @@ export function ExecutionTimeline({
   }
 
   return (
-    <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] rounded-lg p-5 space-y-5 shadow-sm">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
-        <div className="space-y-2">
+    <div className="card-gradient border border-slate-200/90 rounded-2xl p-6 space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-4">
+        <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono-tech text-xs font-medium text-[var(--brand-primary)] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
+            <span className="text-[14px] font-medium text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
               {execution.execution_id}
             </span>
             <StatusBadge status={execution.undone ? "Undone" : execution.status} />
-            <span className="inline-flex items-center gap-1 font-mono-tech text-[11px] text-[var(--ink-secondary)] border border-[var(--border-hairline)] px-2 py-0.5 rounded">
-              <Globe className="w-3 h-3 text-[var(--brand-primary)]" />
+            <span className="inline-flex items-center gap-1 text-[13px] text-[#475569] bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
+              <Globe className="w-3.5 h-3.5 text-[#2563EB]" />
               {execution.detected_language || "en-IN"}
             </span>
             {execution.latency_ms > 0 && (
-              <span className="inline-flex items-center gap-1 font-mono-tech text-[11px] text-[#059669] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
-                <Zap className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1 text-[13px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                <Zap className="w-3.5 h-3.5" />
                 {execution.latency_ms} ms
               </span>
             )}
-            <span className="font-mono-tech text-[11px] text-[var(--ink-secondary)] border border-[var(--border-hairline)] px-2 py-0.5 rounded">
+            <span className="text-[13px] text-[#475569] bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
               {execution.ai_mode}
             </span>
           </div>
-          <p className="text-sm font-medium text-[var(--ink-primary)]">
+          <p className="text-[18px] leading-[1.6] font-normal text-[#0F172A]">
             &ldquo;{execution.transcript}&rdquo;
           </p>
         </div>
-        <div className="text-right text-xs text-[var(--ink-secondary)] space-y-1">
+        <div className="text-right text-[14px] text-[#475569] space-y-1">
           <p>
             Agent:{" "}
-            <span className="font-semibold text-[var(--brand-primary)] uppercase">
+            <span className="font-medium text-[#2563EB] capitalize">
               {execution.selected_agent}
             </span>
           </p>
-          <p className="font-mono-tech">
-            Conf: {Math.round((execution.asr_confidence ?? 1) * 100)}%
-          </p>
-          <p className="font-mono-tech text-[11px]">
-            {new Date(execution.created_at).toLocaleTimeString()}
-          </p>
+          <p>Conf: {Math.round((execution.asr_confidence ?? 1) * 100)}%</p>
+          <p>{new Date(execution.created_at).toLocaleTimeString()}</p>
         </div>
       </div>
 
-      {/* Transaction Safety Actions: Undo & Multi-Channel Brief */}
       {(execution.status === "Succeeded" || execution.created_incident_id) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--surface-subtle)]/70 border border-[var(--border-hairline)] rounded-md px-3.5 py-2">
-          <span className="text-[11px] font-mono-tech text-[var(--ink-secondary)]">
-            TRANSACTION CONTROLS · READ-BACK &amp; MULTI-CHANNEL DISPATCH
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-[#F4F7FF] to-[#FFF6F1] border border-slate-200/80 rounded-xl px-4 py-3">
+          <span className="text-[15px] text-[#475569]">
+            Transaction safety &amp; multi-channel dispatch
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={loadingBrief}
               onClick={handleBrief}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[var(--border-hairline)] bg-white text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-hover)] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-[16px] font-medium text-[#0F172A] hover:bg-slate-50 cursor-pointer shadow-2xs"
             >
-              <Share2 className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+              <Share2 className="w-4 h-4 text-[#2563EB]" />
               {loadingBrief ? "Generating..." : "Multi-Language Brief"}
             </button>
             {!execution.undone && (
@@ -199,9 +193,9 @@ export function ExecutionTimeline({
                 type="button"
                 disabled={submitting}
                 onClick={handleUndo}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-red-200 bg-red-50 text-xs font-medium text-red-700 hover:bg-red-100 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-red-200 bg-red-50 text-[16px] font-medium text-red-700 hover:bg-red-100 cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-4 h-4" />
                 Undo Transaction
               </button>
             )}
@@ -209,118 +203,109 @@ export function ExecutionTimeline({
         </div>
       )}
 
-      {/* Multi-Channel Brief Cards (Bonus Extension) */}
       {brief && brief.execution_id === execution.execution_id && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 bg-gradient-hero border border-[var(--border-hairline)] rounded-lg p-3 text-xs">
-          <div className="bg-white/90 border border-[var(--border-hairline)] rounded p-2.5 space-y-1">
-            <span className="font-mono-tech text-[10px] uppercase text-blue-700 font-semibold">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-gradient-hero border border-indigo-200/70 rounded-xl p-4">
+          <div className="bg-white/95 border border-slate-200/90 rounded-xl p-3.5 space-y-1.5">
+            <span className="text-[13px] font-medium text-[#2563EB] block">
               Executive HSE (English)
             </span>
-            <p className="text-[var(--ink-primary)] leading-relaxed">
+            <p className="text-[15px] text-[#475569] leading-relaxed">
               {brief.executive_brief_en}
             </p>
           </div>
-          <div className="bg-white/90 border border-[var(--border-hairline)] rounded p-2.5 space-y-1">
-            <span className="font-mono-tech text-[10px] uppercase text-[#F06838] font-semibold">
+          <div className="bg-white/95 border border-slate-200/90 rounded-xl p-3.5 space-y-1.5">
+            <span className="text-[13px] font-medium text-[#EA580C] block">
               Field Technician (Hinglish)
             </span>
-            <p className="text-[var(--ink-primary)] leading-relaxed">
+            <p className="text-[15px] text-[#475569] leading-relaxed">
               {brief.field_dispatch_hinglish}
             </p>
           </div>
-          <div className="bg-white/90 border border-[var(--border-hairline)] rounded p-2.5 space-y-1">
-            <span className="font-mono-tech text-[10px] uppercase text-emerald-700 font-semibold">
+          <div className="bg-white/95 border border-slate-200/90 rounded-xl p-3.5 space-y-1.5">
+            <span className="text-[13px] font-medium text-emerald-700 block">
               Radio / WhatsApp Alert
             </span>
-            <p className="font-mono-tech text-[11px] text-[var(--ink-primary)] leading-relaxed">
+            <p className="text-[15px] text-[#475569] leading-relaxed">
               {brief.radio_alert}
             </p>
           </div>
         </div>
       )}
 
-      {/* Human Approval Gate */}
       {execution.status === "Awaiting Approval" && (
-        <div className="border border-amber-300 bg-amber-50/70 rounded-lg p-4 space-y-3">
-          <div className="flex items-start gap-2.5">
-            <UserCheck className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+        <div className="border border-amber-200 bg-gradient-to-br from-amber-50/90 to-orange-50/80 rounded-xl p-5 space-y-3">
+          <div className="flex items-start gap-3">
+            <UserCheck className="w-5 h-5 text-amber-700 shrink-0 mt-1" />
             <div>
-              <h4 className="text-sm font-semibold text-[var(--ink-primary)]">
+              <h4 className="text-[20px] font-medium text-[#0F172A]">
                 Human-in-the-Loop Approval Required
               </h4>
-              <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+              <p className="text-[16px] text-[#475569] mt-0.5">
                 Policy requires Supervisor or Admin authorization before committing
                 records or sending alerts.
               </p>
             </div>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             {execution.plan.map((action, idx) => (
               <div
                 key={`${action.action_type}-${idx}`}
-                className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[var(--border-hairline)] rounded px-3 py-2 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 bg-white border border-amber-200/70 rounded-xl px-3.5 py-2.5 text-[15px]"
               >
                 <div>
-                  <span className="font-mono-tech uppercase text-[10px] text-[var(--brand-primary)] mr-2">
+                  <span className="text-[13px] text-[#2563EB] mr-2 font-medium">
                     {action.action_type}
                   </span>
-                  <span className="font-medium text-[var(--ink-primary)]">
-                    {action.summary}
-                  </span>
+                  <span className="font-medium text-[#0F172A]">{action.summary}</span>
                 </div>
                 {action.target_person_name && (
-                  <span className="text-[var(--ink-secondary)] shrink-0">
+                  <span className="text-[#475569] shrink-0">
                     Owner:{" "}
-                    <strong className="text-[var(--ink-primary)]">
-                      {action.target_person_name}
-                    </strong>
+                    <strong className="text-[#0F172A]">{action.target_person_name}</strong>
                   </span>
                 )}
               </div>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <input
               type="text"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Optional approval or rejection note..."
-              className="flex-1 min-w-[200px] bg-white border border-[var(--border-hairline)] rounded px-3 py-1.5 text-xs text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:outline-none focus:border-[var(--brand-primary)]"
+              className="flex-1 min-w-[200px] bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-[16px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#2563EB]"
             />
             <button
               type="button"
               disabled={!canApprove || submitting}
               onClick={handleApprove}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-medium bg-[#059669] text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[16px] font-medium bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
+              <ShieldCheck className="w-4 h-4" />
               {submitting ? "Executing..." : "Approve & Execute"}
             </button>
             <button
               type="button"
               disabled={!canApprove || submitting}
               onClick={handleReject}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-medium bg-white border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[16px] font-medium bg-white border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
             >
-              <ShieldX className="w-3.5 h-3.5" />
+              <ShieldX className="w-4 h-4" />
               Reject
             </button>
           </div>
           {!canApprove && (
-            <p className="text-[11px] text-red-700">
+            <p className="text-[14px] text-red-700">
               Current role ({identity.userRole}) cannot approve actions. Switch to Supervisor or Admin in the top bar.
             </p>
           )}
         </div>
       )}
 
-      {/* Actual Execution Steps */}
       <div>
-        <h4 className="text-[11px] font-mono-tech font-semibold uppercase tracking-wider text-[var(--ink-secondary)] mb-3">
-          Verified Execution Timeline
-        </h4>
+        <h4 className="type-card-title mb-3">Verified Execution Timeline</h4>
         <div className="space-y-3">
           {execution.timeline.map((step, i) => {
             const isFailed = step.status === "failed";
@@ -330,29 +315,29 @@ export function ExecutionTimeline({
               <div key={`${step.stage}-${i}`} className="flex items-start gap-3">
                 <div className="flex flex-col items-center">
                   {isDone ? (
-                    <CheckCircle2 className="w-4 h-4 text-[var(--status-success)] mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-1" />
                   ) : isFailed ? (
-                    <XCircle className="w-4 h-4 text-[var(--status-critical)] mt-0.5" />
+                    <XCircle className="w-4 h-4 text-red-600 mt-1" />
                   ) : isWaiting ? (
-                    <AlertCircle className="w-4 h-4 text-[var(--status-warning)] mt-0.5" />
+                    <AlertCircle className="w-4 h-4 text-amber-600 mt-1" />
                   ) : (
-                    <Clock className="w-4 h-4 text-[var(--brand-primary)] mt-0.5" />
+                    <Clock className="w-4 h-4 text-[#2563EB] mt-1" />
                   )}
                   {i < execution.timeline.length - 1 && (
-                    <div className="w-px h-5 bg-[var(--border-hairline)] mt-1" />
+                    <div className="w-px h-5 bg-slate-200 mt-1" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[var(--ink-primary)]">
+                    <span className="text-[16px] font-medium text-[#0F172A]">
                       {step.label}
                     </span>
-                    <span className="font-mono-tech text-[11px] text-[var(--ink-secondary)]">
+                    <span className="text-[14px] text-[#64748B]">
                       {step.agent} · {new Date(step.timestamp).toLocaleTimeString()}
                     </span>
                   </div>
                   {step.detail && (
-                    <p className="text-xs text-[var(--ink-secondary)] mt-0.5 break-words">
+                    <p className="text-[15px] text-[#475569] mt-0.5 break-words">
                       {step.detail}
                     </p>
                   )}
@@ -363,21 +348,20 @@ export function ExecutionTimeline({
         </div>
       </div>
 
-      {/* Verification & Outcome Summary */}
       {(execution.verification_summary || execution.error_message) && (
         <div
-          className={`rounded-md border px-3.5 py-2.5 text-xs ${
+          className={`rounded-xl border px-4 py-3 text-[15px] ${
             execution.error_message
-              ? "bg-red-50 border-red-200 text-red-700"
-              : "bg-emerald-50 border-emerald-200 text-[var(--ink-primary)]"
+              ? "bg-red-50 border-red-200 text-red-800"
+              : "bg-gradient-to-r from-emerald-50 to-teal-50/70 border-emerald-200 text-[#0F172A]"
           }`}
         >
-          <p className="font-semibold">
+          <p className="font-medium">
             {execution.error_message
               ? `Failure at ${execution.error_stage || "execution"}`
               : "Backend Verification Result"}
           </p>
-          <p className="mt-0.5 font-mono-tech text-[11px] text-[var(--ink-secondary)]">
+          <p className="mt-1 text-[14px] text-[#475569]">
             {execution.error_message || execution.verification_summary}
           </p>
         </div>

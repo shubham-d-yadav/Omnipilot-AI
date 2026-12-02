@@ -140,7 +140,7 @@ def default_agents() -> list[AgentInfo]:
             description="Planned extension for discharge coordination, ward readiness, and clinical bed turnover workflows.",
             status=AgentStatus.PLANNED,
             implemented=False,
-            capabilities=["Planned — not yet implemented"],
+            capabilities=["Planned - not yet implemented"],
         ),
         AgentInfo(
             agent_key=AgentKey.STOCKPILOT,
@@ -149,7 +149,7 @@ def default_agents() -> list[AgentInfo]:
             description="Planned extension for store stock checks, branch transfers, and automated replenishment requests.",
             status=AgentStatus.PLANNED,
             implemented=False,
-            capabilities=["Planned — not yet implemented"],
+            capabilities=["Planned - not yet implemented"],
         ),
         AgentInfo(
             agent_key=AgentKey.CLAIMFLOW,
@@ -158,7 +158,7 @@ def default_agents() -> list[AgentInfo]:
             description="Planned extension for claim registration, policy document checks, and field inspection dispatch.",
             status=AgentStatus.PLANNED,
             implemented=False,
-            capabilities=["Planned — not yet implemented"],
+            capabilities=["Planned - not yet implemented"],
         ),
         AgentInfo(
             agent_key=AgentKey.OPSPILOT,
@@ -167,7 +167,7 @@ def default_agents() -> list[AgentInfo]:
             description="Planned extension for service health checks, P1 incident ticketing, and on-call paging.",
             status=AgentStatus.PLANNED,
             implemented=False,
-            capabilities=["Planned — not yet implemented"],
+            capabilities=["Planned - not yet implemented"],
         ),
         AgentInfo(
             agent_key=AgentKey.LEXAVOICE,
@@ -176,7 +176,7 @@ def default_agents() -> list[AgentInfo]:
             description="Planned extension for compliance observations, policy verification, and remediation logs.",
             status=AgentStatus.PLANNED,
             implemented=False,
-            capabilities=["Planned — not yet implemented"],
+            capabilities=["Planned - not yet implemented"],
         ),
     ]
 

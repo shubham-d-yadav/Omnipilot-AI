@@ -41,7 +41,7 @@ class NotificationService:
         delivery_status = NotificationDeliveryStatus.SIMULATED_NO_PROVIDER
         provider_note = (
             "No external SMS/webhook provider configured (NOTIFICATION_WEBHOOK_URL unset). "
-            "Recorded as simulated dispatch — not delivered externally."
+            "Recorded as simulated dispatch - not delivered externally."
         )
         channel = "simulated_dispatch"
 

@@ -2,73 +2,159 @@
 
 :root {
   color-scheme: light;
-  --surface-app: #F5F7FB;
-  --surface-elevated: rgba(255, 255, 255, 0.88);
-  --surface-card: rgba(255, 255, 255, 0.94);
-  --surface-subtle: #F1F5FA;
-  --surface-hover: #E9EFF8;
+  --font-main: "Google Sans", "Figtree", sans-serif;
+  --surface-app: #F8FAFF;
+  --surface-elevated: #FFFFFF;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F1F5FD;
+  --surface-hover: #EBF1FC;
   --ink-primary: #0F172A;
   --ink-secondary: #475569;
   --ink-muted: #64748B;
-  --brand-primary: #1D4ED8;
-  --brand-navy: #16324F;
-  --accent-action: #F06838;
-  --accent-action-hover: #DC5526;
+  --brand-primary: #2563EB;
+  --brand-navy: #1E3A8A;
+  --accent-action: #EA580C;
+  --accent-action-hover: #C2410C;
   --status-success: #059669;
   --status-warning: #D97706;
   --status-critical: #DC2626;
   --border-hairline: rgba(15, 23, 42, 0.09);
   --border-strong: rgba(15, 23, 42, 0.18);
-  --header-bg: rgba(255, 255, 255, 0.82);
+  --header-bg: rgba(255, 255, 255, 0.86);
 }
 
 @theme inline {
   --color-background: var(--surface-app);
   --color-foreground: var(--ink-primary);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-ibm-plex-mono);
+  --font-sans: var(--font-main);
+  --font-mono: var(--font-main);
 }
 
 html,
 body {
   background-color: var(--surface-app);
-  color: var(--ink-primary);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink-secondary);
+  font-family: var(--font-main);
+  font-size: 16px;
+  line-height: 1.6;
+  scroll-behavior: smooth;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
+@media (min-width: 640px) {
+  html,
+  body {
+    font-size: 18px;
+  }
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button,
+a,
+select {
+  touch-action: manipulation;
+}
+
 .font-mono-tech {
-  font-family: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: inherit;
   font-variant-numeric: tabular-nums;
 }
 
+/* Luminous Aurora Pearl light gradient canvas */
 .bg-architectural-dots {
-  background-color: #F6F8FC;
+  background-color: #F7F9FF;
   background-image:
-    radial-gradient(60% 45% at 10% 0%, rgba(59, 130, 246, 0.13), transparent 60%),
-    radial-gradient(50% 45% at 92% 6%, rgba(249, 115, 67, 0.12), transparent 55%),
-    radial-gradient(55% 45% at 50% 100%, rgba(99, 102, 241, 0.08), transparent 65%),
-    radial-gradient(rgba(15, 23, 42, 0.08) 0.9px, transparent 0.9px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+    radial-gradient(60% 45% at 10% 0%, rgba(59, 130, 246, 0.14), transparent 60%),
+    radial-gradient(50% 45% at 92% 6%, rgba(139, 92, 246, 0.12), transparent 58%),
+    radial-gradient(55% 45% at 85% 92%, rgba(249, 115, 22, 0.09), transparent 62%),
+    linear-gradient(180deg, #F6F9FF 0%, #FFFFFF 52%, #F9F6FE 100%);
 }
 
+/* Porcelain frosted gradient card */
+.card-gradient {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 248, 255, 0.94) 55%, rgba(248, 244, 255, 0.96) 100%);
+  box-shadow: 0 2px 10px -3px rgba(15, 23, 42, 0.05), 0 12px 30px -14px rgba(37, 99, 235, 0.09);
+}
+
+/* Sunrise Sky-Lavender-Apricot hero gradient */
 .bg-gradient-hero {
-  background: linear-gradient(135deg, #FFFFFF 0%, #F1F6FF 52%, #FFF3EC 100%);
+  background: linear-gradient(135deg, #EEF4FF 0%, #F4EEFF 52%, #FFF3EB 100%);
+  box-shadow: 0 4px 24px -10px rgba(79, 70, 229, 0.14);
 }
 
 .bg-gradient-brand {
-  background: linear-gradient(135deg, #16324F 0%, #1E4B7A 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 55%, #7C3AED 100%);
+}
+
+.bg-gradient-brand:hover {
+  background: linear-gradient(135deg, #1D4ED8 0%, #4338CA 55%, #6D28D9 100%);
 }
 
 .bg-gradient-action {
-  background: linear-gradient(135deg, #F06838 0%, #FB8C50 100%);
+  background: linear-gradient(135deg, #F97316 0%, #EC4899 100%);
 }
 
 .bg-gradient-action:hover {
-  background: linear-gradient(135deg, #DF5829 0%, #F07A3D 100%);
+  background: linear-gradient(135deg, #EA580C 0%, #DB2777 100%);
 }
 
-/* Clean light scrollbar */
+/* Type scale helpers (responsive mobile -> desktop strict scale) */
+.type-hero {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+}
+
+.type-section {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.type-card-title {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+}
+
+.type-body {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+@media (min-width: 640px) {
+  .type-hero {
+    font-size: clamp(48px, 4.2vw, 60px);
+    line-height: 1.08;
+  }
+  .type-section {
+    font-size: clamp(32px, 2.5vw, 40px);
+    line-height: 1.18;
+  }
+  .type-card-title {
+    font-size: clamp(24px, 1.8vw, 28px);
+  }
+  .type-body {
+    font-size: 18px;
+  }
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -79,10 +165,6 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(15, 23, 42, 0.16);
+  background: rgba(15, 23, 42, 0.18);
   border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(15, 23, 42, 0.28);
 }

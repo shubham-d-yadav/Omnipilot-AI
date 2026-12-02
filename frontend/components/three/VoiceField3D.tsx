@@ -18,43 +18,43 @@ const STATE_CONFIG: Record<
   { label: string; sublabel: string; hex: string; threeHex: number }
 > = {
   idle: {
-    label: "STANDBY // VOICE LINK",
-    sublabel: "Click the acoustic sphere or press Activate Mic",
+    label: "Ready for voice",
+    sublabel: "Tap the orb or press Activate Mic",
     hex: "#2563EB",
     threeHex: 0x2563eb,
   },
   listening: {
-    label: "LIVE CAPTURE // 16KHZ PCM",
-    sublabel: "Microphone active — speak your operational instruction",
+    label: "Listening · 16 kHz audio",
+    sublabel: "Microphone active - speak your operational instruction",
     hex: "#F06838",
     threeHex: 0xf06838,
   },
   processing: {
-    label: "SUPERVISOR // PARSING",
+    label: "Supervisor analyzing",
     sublabel: "Extracting entities, location, and urgency",
     hex: "#1E4B7A",
     threeHex: 0x1e4b7a,
   },
   agent_execution: {
-    label: "SPECIALIST // EXECUTING",
+    label: "Specialist executing",
     sublabel: "Validating directory & staging verified plan",
     hex: "#D97706",
     threeHex: 0xd97706,
   },
   speaking: {
-    label: "OUTPUT // VERIFIED SPEECH",
-    sublabel: "Delivering confirmed backend result — click to interrupt",
+    label: "Speaking verified response",
+    sublabel: "Delivering confirmed backend result - click to interrupt",
     hex: "#059669",
     threeHex: 0x059669,
   },
   completed: {
-    label: "VERIFIED // COMPLETE",
+    label: "Verified & complete",
     sublabel: "Persisted and confirmed via backend read-back",
     hex: "#059669",
     threeHex: 0x059669,
   },
   error: {
-    label: "FAULT // ATTENTION",
+    label: "Attention needed",
     sublabel: "Review error banner or use typed fallback",
     hex: "#DC2626",
     threeHex: 0xdc2626,
@@ -299,23 +299,23 @@ export function VoiceField3D({
   });
 
   return (
-    <div className="relative rounded-lg overflow-hidden border border-[var(--border-hairline)] bg-gradient-to-br from-[#FFFFFF] via-[#EEF4FF] to-[#FFF1E8] text-[var(--ink-primary)] shadow-sm">
-      {/* Technical HUD Top Strip */}
-      <div className="px-4 py-2.5 border-b border-slate-200/80 bg-white/75 backdrop-blur-xs flex items-center justify-between text-[10px] font-mono-tech tracking-wider">
-        <span className="inline-flex items-center gap-2 text-[var(--ink-primary)] font-semibold">
+    <div className="relative rounded-2xl overflow-hidden border border-slate-200/90 card-gradient text-[#0F172A]">
+      {/* HUD Top Strip */}
+      <div className="px-5 py-3 border-b border-slate-200/80 bg-gradient-to-r from-[#EEF4FF] to-[#F5F2FF] flex items-center justify-between text-[15px]">
+        <span className="inline-flex items-center gap-2 text-[#0F172A] font-medium">
           <span
-            className="w-2 h-2 rounded-full"
+            className="w-2.5 h-2.5 rounded-full"
             style={{ backgroundColor: meta.hex }}
           />
           {meta.label}
         </span>
-        <span className="text-[var(--ink-secondary)]">
-          RMS {(audioLevel * 100).toFixed(0).padStart(2, "0")}% · 3D ACOUSTIC FIELD
+        <span className="text-[14px] font-medium text-[#475569]">
+          Level {(audioLevel * 100).toFixed(0)}%
         </span>
       </div>
 
       {/* Three.js WebGL Acoustic Viewport */}
-      <div className="relative h-[268px] w-full flex items-center justify-center">
+      <div className="relative h-[268px] mx-4 mt-3 rounded-xl overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#172554] to-[#2E1065] border border-indigo-200/70 flex items-center justify-center">
         <div
           ref={mountRef}
           onClick={handleAction}
@@ -324,10 +324,10 @@ export function VoiceField3D({
         />
 
         {/* Crisp Corner Brackets */}
-        <div className="pointer-events-none absolute top-3 left-3 w-3 h-3 border-t border-l border-slate-400/50" />
-        <div className="pointer-events-none absolute top-3 right-3 w-3 h-3 border-t border-r border-slate-400/50" />
-        <div className="pointer-events-none absolute bottom-3 left-3 w-3 h-3 border-b border-l border-slate-400/50" />
-        <div className="pointer-events-none absolute bottom-3 right-3 w-3 h-3 border-b border-r border-slate-400/50" />
+        <div className="pointer-events-none absolute top-3 left-3 w-3 h-3 border-t border-l border-white/30" />
+        <div className="pointer-events-none absolute top-3 right-3 w-3 h-3 border-t border-r border-white/30" />
+        <div className="pointer-events-none absolute bottom-3 left-3 w-3 h-3 border-b border-l border-white/30" />
+        <div className="pointer-events-none absolute bottom-3 right-3 w-3 h-3 border-b border-r border-white/30" />
 
         {/* Center Interactive Button */}
         <button
@@ -341,21 +341,21 @@ export function VoiceField3D({
               ? "Stop response"
               : "Start voice command"
           }
-          className="relative z-10 w-16 h-16 rounded-full border border-slate-200 bg-white/95 backdrop-blur-xs shadow-md flex flex-col items-center justify-center hover:border-[#F06838] hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+          className="relative z-10 w-18 h-18 rounded-full border border-white/30 bg-white/95 backdrop-blur-xs shadow-lg flex flex-col items-center justify-center hover:border-[#F97316] hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
           style={{
             boxShadow: isListening
-              ? "0 0 0 5px rgba(240,104,56,0.22)"
+              ? "0 0 0 5px rgba(249,115,67,0.35)"
               : isSpeaking
-              ? "0 0 0 5px rgba(5,150,105,0.22)"
+              ? "0 0 0 5px rgba(52,211,153,0.35)"
               : undefined,
           }}
         >
-          {state === "idle" && <Mic className="w-5 h-5 text-[#16324F]" />}
+          {state === "idle" && <Mic className="w-5 h-5 text-[#2563EB]" />}
           {state === "listening" && (
-            <Square className="w-4 h-4 text-[#F06838] fill-current" />
+            <Square className="w-4 h-4 text-[#EA580C] fill-current" />
           )}
           {state === "processing" && (
-            <Loader2 className="w-5 h-5 text-[#1D4ED8] animate-spin" />
+            <Loader2 className="w-5 h-5 text-[#2563EB] animate-spin" />
           )}
           {state === "agent_execution" && (
             <Bot className="w-5 h-5 text-[#D97706] animate-pulse" />
@@ -365,7 +365,7 @@ export function VoiceField3D({
           {state === "error" && (
             <AlertTriangle className="w-5 h-5 text-[#DC2626]" />
           )}
-          <span className="text-[9px] font-mono-tech uppercase tracking-widest mt-1 text-slate-600 font-semibold">
+          <span className="text-[12px] mt-0.5 text-[#0F172A] font-medium">
             {isListening
               ? "Stop"
               : isSpeaking
@@ -378,30 +378,30 @@ export function VoiceField3D({
       </div>
 
       {/* Live Acoustic Spectrum Strip */}
-      <div className="px-4 py-2 border-t border-slate-200/70 bg-white/60 flex items-end justify-between gap-1 h-8">
+      <div className="px-5 py-2.5 mt-2 flex items-end justify-between gap-1 h-8">
         {spectrumBars.map((hPct, i) => (
           <div
             key={i}
             className="flex-1 rounded-full transition-all duration-75"
             style={{
               height: `${hPct}%`,
-              backgroundColor: isActiveAudio ? meta.hex : "rgba(30, 75, 122, 0.16)",
+              backgroundColor: isActiveAudio ? meta.hex : "rgba(79, 70, 229, 0.16)",
             }}
           />
         ))}
       </div>
 
       {/* Bottom Telemetry Bar */}
-      <div className="px-4 py-2.5 border-t border-slate-200/80 bg-white/80 flex items-center justify-between gap-3">
-        <p className="text-xs text-[var(--ink-secondary)] truncate">{meta.sublabel}</p>
+      <div className="px-4 sm:px-5 py-3 border-t border-slate-200/80 bg-gradient-to-r from-[#F4F7FF] to-[#FFF6F1] flex flex-wrap items-center justify-between gap-2.5">
+        <p className="text-[14px] sm:text-[15px] text-[#475569] leading-snug">{meta.sublabel}</p>
         <button
           type="button"
           onClick={handleAction}
           disabled={disabled}
-          className="shrink-0 px-3 py-1 rounded-md text-[11px] font-medium bg-gradient-action text-white cursor-pointer disabled:opacity-50 shadow-xs"
+          className="shrink-0 px-4 py-2 rounded-full text-[15px] sm:text-[16px] font-medium bg-gradient-action text-white cursor-pointer disabled:opacity-50 shadow-xs"
         >
           {isListening
-            ? "Finish Capture"
+            ? "Finish"
             : isSpeaking
             ? "Interrupt"
             : "Activate Mic"}

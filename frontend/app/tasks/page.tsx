@@ -148,23 +148,23 @@ export default function TasksPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 w-60">
-            <Search className="w-3.5 h-3.5 text-[var(--ink-secondary)] mr-2" />
+    <div className="space-y-6">
+      <div className="card-gradient border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-3 flex-1 min-w-0">
+          <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 w-full sm:col-span-2 lg:w-64 shadow-2xs">
+            <Search className="w-4 h-4 text-[#64748B] mr-2.5 shrink-0" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search task ID, title, owner..."
-              className="bg-transparent text-xs focus:outline-none w-full"
+              className="bg-transparent text-[16px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none w-full min-w-0"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 text-xs"
+            className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A] cursor-pointer shadow-2xs w-full lg:w-auto"
           >
             <option value="">All Statuses</option>
             <option value="Pending">Pending</option>
@@ -176,7 +176,7 @@ export default function TasksPage() {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 text-xs"
+            className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A] cursor-pointer shadow-2xs w-full lg:w-auto"
           >
             <option value="">All Priorities</option>
             <option value="Critical">Critical</option>
@@ -188,144 +188,196 @@ export default function TasksPage() {
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[var(--accent-action)] text-white text-xs font-medium hover:bg-[var(--accent-action-hover)] cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-action text-white text-[16px] font-medium shadow-xs cursor-pointer w-full lg:w-auto shrink-0"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4" />
           New Task
         </button>
       </div>
 
-      <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg overflow-hidden">
+      <div className="card-gradient border border-slate-200/90 rounded-2xl overflow-hidden">
         {loading && tasks.length === 0 ? (
           <div className="p-6 space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-10 bg-[var(--surface-subtle)] animate-pulse rounded" />
+              <div key={i} className="h-11 bg-slate-100 animate-pulse rounded-lg" />
             ))}
           </div>
         ) : tasks.length === 0 ? (
-          <div className="p-12 text-center space-y-2">
-            <CheckSquare className="w-6 h-6 text-[var(--ink-secondary)] mx-auto" />
-            <p className="text-sm font-medium text-[var(--ink-primary)]">No corrective tasks yet</p>
-            <p className="text-xs text-[var(--ink-secondary)]">
+          <div className="p-12 text-center space-y-2.5">
+            <CheckSquare className="w-7 h-7 text-[#64748B] mx-auto" />
+            <p className="text-[20px] font-medium text-[#0F172A]">No corrective tasks yet</p>
+            <p className="type-body">
               Tasks created by SiteGuard, RouteSync, or manually appear here.
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60 text-[11px] font-mono-tech uppercase text-[var(--ink-secondary)]">
-                  <th className="py-2.5 px-4">Task ID</th>
-                  <th className="py-2.5 px-4">Task</th>
-                  <th className="py-2.5 px-4">Incident</th>
-                  <th className="py-2.5 px-4">Priority</th>
-                  <th className="py-2.5 px-4">Assignee</th>
-                  <th className="py-2.5 px-4">Status</th>
-                  <th className="py-2.5 px-4">Verification</th>
-                  <th className="py-2.5 px-4">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-hairline)] text-xs">
-                {tasks.map((t) => (
-                  <tr key={t.task_id} className="hover:bg-[var(--surface-subtle)]/50">
-                    <td className="py-3 px-4 font-mono-tech font-medium text-[var(--brand-primary)] whitespace-nowrap">
-                      {t.task_id}
-                    </td>
-                    <td className="py-3 px-4 min-w-[200px]">
-                      <p className="font-medium text-[var(--ink-primary)]">{t.title}</p>
-                      {t.description && (
-                        <p className="text-[11px] text-[var(--ink-secondary)] line-clamp-1">
-                          {t.description}
-                        </p>
+          <>
+            {/* Mobile Cards */}
+            <div className="md:hidden divide-y divide-slate-200/70">
+              {tasks.map((t) => (
+                <div key={t.task_id} className="p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[14px] font-medium text-[#2563EB] tabular-nums">
+                        {t.task_id}
+                      </span>
+                      {t.incident_id && (
+                        <span className="text-[13px] text-[#64748B] tabular-nums">
+                          · {t.incident_id}
+                        </span>
                       )}
-                    </td>
-                    <td className="py-3 px-4 font-mono-tech text-[var(--brand-primary)] whitespace-nowrap">
-                      {t.incident_id || "—"}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <SeverityBadge severity={t.priority} />
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <p className="font-medium text-[var(--ink-primary)]">
-                        {t.assigned_person || "Unassigned"}
-                      </p>
-                      <p className="text-[11px] text-[var(--ink-secondary)]">
-                        {t.assigned_department}
-                      </p>
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
+                    </div>
+                    <SeverityBadge severity={t.priority} />
+                  </div>
+                  <div>
+                    <p className="text-[16px] font-medium text-[#0F172A] leading-snug">
+                      {t.title}
+                    </p>
+                    <p className="text-[14px] text-[#475569] mt-0.5">
+                      {t.assigned_person || "Unassigned"} · {t.assigned_department}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                    <div className="flex items-center gap-2">
                       <StatusBadge status={t.status} />
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
                       <VerificationBadge status={t.verification_status} />
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <select
-                        value={t.status}
-                        onChange={(e) =>
-                          handleStatusChange(t.task_id, e.target.value as TaskStatus)
-                        }
-                        className="bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2 py-1 text-xs cursor-pointer"
-                      >
-                        <option value="Pending">Pending</option>
-                        <option value="Assigned">Assigned</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                        <option value="Verified">Verified</option>
-                        <option value="Cancelled">Cancelled</option>
-                      </select>
-                    </td>
+                    </div>
+                    <select
+                      value={t.status}
+                      onChange={(e) =>
+                        handleStatusChange(t.task_id, e.target.value as TaskStatus)
+                      }
+                      className="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[14px] text-[#0F172A] cursor-pointer shadow-2xs"
+                    >
+                      <option value="Pending">Pending</option>
+                      <option value="Assigned">Assigned</option>
+                      <option value="In Progress">In Progress</option>
+                      <option value="Completed">Completed</option>
+                      <option value="Verified">Verified</option>
+                      <option value="Cancelled">Cancelled</option>
+                    </select>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200/80 bg-slate-50/70 text-[12px] uppercase tracking-wider text-[#64748B]">
+                    <th className="py-3 px-3 font-medium">Task ID</th>
+                    <th className="py-3 px-3 font-medium">Task</th>
+                    <th className="py-3 px-3 font-medium">Incident</th>
+                    <th className="py-3 px-3 font-medium">Priority</th>
+                    <th className="py-3 px-3 font-medium">Assignee</th>
+                    <th className="py-3 px-3 font-medium">Status</th>
+                    <th className="py-3 px-3 font-medium">Verification</th>
+                    <th className="py-3 px-3 font-medium">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200/70 text-[14px]">
+                  {tasks.map((t) => (
+                    <tr key={t.task_id} className="hover:bg-blue-50/40">
+                      <td className="py-3.5 px-3 font-medium text-[#2563EB] whitespace-nowrap tabular-nums">
+                        {t.task_id}
+                      </td>
+                      <td className="py-3.5 px-3 max-w-[210px]">
+                        <p className="font-medium text-[#0F172A] line-clamp-2">{t.title}</p>
+                        {t.description && (
+                          <p className="text-[13px] text-[#475569] line-clamp-1">
+                            {t.description}
+                          </p>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-3 font-medium text-[#2563EB] whitespace-nowrap tabular-nums">
+                        {t.incident_id || "-"}
+                      </td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <SeverityBadge severity={t.priority} />
+                      </td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <p className="font-medium text-[#0F172A]">
+                          {t.assigned_person || "Unassigned"}
+                        </p>
+                        <p className="text-[13px] text-[#475569]">
+                          {t.assigned_department}
+                        </p>
+                      </td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <StatusBadge status={t.status} />
+                      </td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <VerificationBadge status={t.verification_status} />
+                      </td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <select
+                          value={t.status}
+                          onChange={(e) =>
+                            handleStatusChange(t.task_id, e.target.value as TaskStatus)
+                          }
+                          className="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[14px] text-[#0F172A] cursor-pointer shadow-2xs"
+                        >
+                          <option value="Pending">Pending</option>
+                          <option value="Assigned">Assigned</option>
+                          <option value="In Progress">In Progress</option>
+                          <option value="Completed">Completed</option>
+                          <option value="Verified">Verified</option>
+                          <option value="Cancelled">Cancelled</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
           <form
             onSubmit={handleCreate}
-            className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg max-w-md w-full p-5 space-y-4 text-xs"
+            className="card-gradient border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-              <h2 className="text-sm font-semibold text-[var(--ink-primary)]">Create Corrective Task</h2>
+            <div className="flex items-center justify-between border-b border-slate-200/80 pb-4">
+              <h2 className="type-card-title text-[#0F172A]">Create Corrective Task</h2>
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="p-1 text-[var(--ink-secondary)] cursor-pointer"
+                className="p-1.5 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-3 text-[15px]">
               <div>
-                <label className="block text-[var(--ink-secondary)] mb-1">Task Title *</label>
+                <label className="block text-[#475569] mb-1.5">Task Title *</label>
                 <input
                   required
                   minLength={3}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-3 py-1.5"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A]"
                 />
               </div>
               <div>
-                <label className="block text-[var(--ink-secondary)] mb-1">Description</label>
+                <label className="block text-[#475569] mb-1.5">Description</label>
                 <textarea
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-3 py-1.5"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A]"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[var(--ink-secondary)] mb-1">Priority</label>
+                  <label className="block text-[#475569] mb-1.5">Priority</label>
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as Severity)}
-                    className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-[16px] text-[#0F172A]"
                   >
                     <option value="Critical">Critical</option>
                     <option value="High">High</option>
@@ -334,21 +386,21 @@ export default function TasksPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[var(--ink-secondary)] mb-1">Linked Incident ID</label>
+                  <label className="block text-[#475569] mb-1.5">Linked Incident ID</label>
                   <input
                     value={incidentId}
                     onChange={(e) => setIncidentId(e.target.value)}
                     placeholder="Optional INC-..."
-                    className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-[16px] text-[#0F172A]"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-[var(--ink-secondary)] mb-1">Assign Personnel</label>
+                <label className="block text-[#475569] mb-1.5">Assign Personnel</label>
                 <select
                   value={assigneeId}
                   onChange={(e) => setAssigneeId(e.target.value)}
-                  className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-[16px] text-[#0F172A]"
                 >
                   <option value="">Unassigned</option>
                   {personnel.map((p) => (
@@ -359,17 +411,17 @@ export default function TasksPage() {
                 </select>
               </div>
             </div>
-            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
+            <div className="flex justify-end gap-3 pt-3 border-t border-slate-200/80">
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="px-3 py-1.5 rounded border border-[var(--border-hairline)] cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-[16px] font-medium text-[#0F172A] hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-3.5 py-1.5 rounded bg-[var(--accent-action)] text-white font-medium cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-gradient-action text-white text-[16px] font-medium shadow-xs cursor-pointer"
               >
                 Create Task
               </button>

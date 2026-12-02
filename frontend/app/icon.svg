@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg-sq" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F1F5FF" />
+    </linearGradient>
+    <linearGradient id="wing-main" x1="92" y1="108" x2="332" y2="395" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="28%" stop-color="#2563EB" />
+      <stop offset="72%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+    <linearGradient id="wing-fold" x1="118" y1="162" x2="275" y2="342" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D4ED8" />
+      <stop offset="58%" stop-color="#4338CA" />
+      <stop offset="100%" stop-color="#6D28D9" />
+    </linearGradient>
+    <linearGradient id="arc-grad" x1="150" y1="104" x2="430" y2="412" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="50%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+    <linearGradient id="beacon-coral" x1="348" y1="120" x2="394" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C" />
+      <stop offset="100%" stop-color="#EA580C" />
+    </linearGradient>
+    <linearGradient id="node-indigo" x1="306" y1="316" x2="350" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#3730A3" />
+    </linearGradient>
+    <mask id="arcs-mask">
+      <rect width="512" height="512" fill="white" />
+      <path
+        d="M 88 94 C 114 148, 174 182, 294 228 C 330 242, 330 270, 294 284 C 174 330, 114 364, 88 418 L 56 394 L 194 256 L 56 118 Z"
+        fill="black"
+        stroke="black"
+        stroke-width="24"
+        stroke-linejoin="round"
+      />
+      <circle cx="370" cy="146" r="30" fill="black" />
+      <circle cx="326" cy="336" r="27" fill="black" />
+    </mask>
+  </defs>
+
+  <rect x="12" y="12" width="488" height="488" rx="112" fill="url(#bg-sq)" stroke="#E2E8F0" stroke-width="8" />
+
+  <g mask="url(#arcs-mask)">
+    <path
+      d="M 156 134 A 158 158 0 1 1 156 378"
+      stroke="url(#arc-grad)"
+      stroke-width="22"
+      stroke-linecap="round"
+    />
+    <path
+      d="M 186 172 A 109 109 0 1 1 186 340"
+      stroke="url(#arc-grad)"
+      stroke-width="22"
+      stroke-linecap="round"
+    />
+  </g>
+
+  <circle cx="370" cy="146" r="21" fill="url(#beacon-coral)" />
+  <circle cx="326" cy="336" r="19" fill="url(#node-indigo)" />
+
+  <path
+    d="M 124 156
+       C 156 189, 200 213, 240 236
+       C 252 243, 252 269, 240 276
+       C 200 299, 156 323, 124 356
+       C 141 313, 167 285, 195 263
+       C 200 259, 200 253, 195 249
+       C 167 227, 141 199, 124 156 Z"
+    fill="url(#wing-fold)"
+  />
+
+  <path
+    d="M 92 98
+       C 122 136, 190 176, 288 220
+       C 324 236, 324 276, 288 292
+       C 190 336, 122 376, 92 414
+       C 99 372, 152 329, 246 282
+       C 268 271, 268 241, 246 230
+       C 152 183, 99 140, 92 98 Z"
+    fill="url(#wing-main)"
+  />
+</svg>

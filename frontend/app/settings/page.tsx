@@ -108,49 +108,49 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Organisation & Auth Profile */}
-        <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg p-5 space-y-4">
-          <div className="flex items-center gap-2 border-b border-[var(--border-hairline)] pb-3">
-            <Shield className="w-4 h-4 text-[var(--brand-primary)]" />
-            <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+        <div className="card-gradient border border-slate-200/90 rounded-2xl p-6 space-y-5">
+          <div className="flex items-center gap-3 border-b border-slate-200/80 pb-4">
+            <Shield className="w-5 h-5 text-[#2563EB]" />
+            <h2 className="type-card-title text-[#0F172A]">
               Organisation &amp; Demo RBAC Profile
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 text-xs">
+          <div className="grid grid-cols-2 gap-4 text-[16px]">
             <div>
-              <span className="text-[var(--ink-secondary)] block">Organisation</span>
-              <span className="font-medium text-[var(--ink-primary)]">
+              <span className="text-[14px] text-[#64748B] block">Organisation</span>
+              <span className="font-medium text-[#0F172A]">
                 {cfg?.organisation_name || "Apex Infrastructure & Logistics"}
               </span>
             </div>
             <div>
-              <span className="text-[var(--ink-secondary)] block">Org ID</span>
-              <span className="font-mono-tech text-[var(--brand-primary)]">
+              <span className="text-[14px] text-[#64748B] block">Org ID</span>
+              <span className="text-[#2563EB] font-medium">
                 {identity.orgId}
               </span>
             </div>
             <div>
-              <span className="text-[var(--ink-secondary)] block">Active User</span>
-              <span className="font-medium text-[var(--ink-primary)]">{identity.userName}</span>
+              <span className="text-[14px] text-[#64748B] block">Active User</span>
+              <span className="font-medium text-[#0F172A]">{identity.userName}</span>
             </div>
             <div>
-              <span className="text-[var(--ink-secondary)] block">Auth Mode</span>
-              <span className="font-mono-tech text-[var(--status-warning)]">
-                {cfg?.auth_mode || "demo"} (clearly labeled demo RBAC)
+              <span className="text-[14px] text-[#64748B] block">Auth Mode</span>
+              <span className="text-[#D97706] font-medium">
+                {cfg?.auth_mode || "demo"} (demo RBAC)
               </span>
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[var(--border-hairline)]">
-            <label className="block text-xs font-medium text-[var(--ink-primary)] mb-1.5">
-              Switch Role (Test Server-Side RBAC Enforcement)
+          <div className="pt-4 border-t border-slate-200/80">
+            <label className="block text-[16px] font-medium text-[#0F172A] mb-2">
+              Active Role &amp; Permissions
             </label>
             <select
               value={identity.userRole}
               onChange={(e) => setRole(e.target.value as UserRole)}
-              className="w-full sm:w-80 bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-3 py-1.5 text-xs font-mono-tech"
+              className="w-full max-w-md bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-[16px] text-[#0F172A] cursor-pointer shadow-2xs"
             >
               <option value="supervisor">supervisor (can approve &amp; edit)</option>
               <option value="admin">admin (full governance control)</option>
@@ -161,78 +161,78 @@ export default function SettingsPage() {
         </div>
 
         {/* AI, Database & Service Connection Status */}
-        <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg p-5 space-y-4">
-          <div className="flex items-center gap-2 border-b border-[var(--border-hairline)] pb-3">
-            <Database className="w-4 h-4 text-[var(--brand-primary)]" />
-            <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+        <div className="card-gradient border border-slate-200/90 rounded-2xl p-6 space-y-5">
+          <div className="flex items-center gap-3 border-b border-slate-200/80 pb-4">
+            <Database className="w-5 h-5 text-[#2563EB]" />
+            <h2 className="type-card-title text-[#0F172A]">
               Provider &amp; Infrastructure Status
             </h2>
           </div>
 
-          <div className="space-y-2.5 text-xs">
-            <div className="flex items-center justify-between border border-[var(--border-hairline)] rounded px-3 py-2">
-              <span className="flex items-center gap-2 font-medium">
-                <Sparkles className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+          <div className="space-y-3 text-[15px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border border-slate-200/80 bg-white/90 rounded-xl px-4 py-3">
+              <span className="flex items-center gap-2 font-medium text-[#0F172A]">
+                <Sparkles className="w-4 h-4 text-[#2563EB]" />
                 Gemini API &amp; ADK
               </span>
               {cfg?.gemini_connected ? (
-                <span className="inline-flex items-center gap-1 text-[var(--status-success)] font-mono-tech">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Connected ({cfg.gemini_model})
+                <span className="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
+                  <CheckCircle2 className="w-4 h-4" /> Connected ({cfg.gemini_model})
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[var(--status-warning)] font-mono-tech">
-                  <XCircle className="w-3.5 h-3.5" /> Key Unset (Offline Rule Fallback)
+                <span className="inline-flex items-center gap-1.5 text-amber-700 font-medium">
+                  <XCircle className="w-4 h-4" /> Key Unset (Offline Rule Fallback)
                 </span>
               )}
             </div>
 
-            <div className="flex items-center justify-between border border-[var(--border-hairline)] rounded px-3 py-2">
-              <span className="flex items-center gap-2 font-medium">
-                <Mic className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+            <div className="flex flex-wrap items-center justify-between gap-2 border border-slate-200/80 bg-white/90 rounded-xl px-4 py-3">
+              <span className="flex items-center gap-2 font-medium text-[#0F172A]">
+                <Mic className="w-4 h-4 text-[#2563EB]" />
                 Gemini Live Bidirectional Voice
               </span>
-              <span className="font-mono-tech text-[var(--ink-secondary)]">
+              <span className="text-[#475569]">
                 {cfg?.gemini_live_supported
                   ? `Ready (${cfg.gemini_live_model})`
                   : "Fallback Mode Active"}
               </span>
             </div>
 
-            <div className="flex items-center justify-between border border-[var(--border-hairline)] rounded px-3 py-2">
-              <span className="font-medium">Database Persistence</span>
-              <span className="font-mono-tech text-[var(--brand-primary)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border border-slate-200/80 bg-white/90 rounded-xl px-4 py-3">
+              <span className="font-medium text-[#0F172A]">Database Persistence</span>
+              <span className="text-[#2563EB] font-medium">
                 {cfg?.database_mode || "loading..."}{" "}
                 {cfg?.firestore_connected ? "(Cloud Firestore)" : "(Local SQLite)"}
               </span>
             </div>
 
-            <div className="flex items-center justify-between border border-[var(--border-hairline)] rounded px-3 py-2">
-              <span className="font-medium">Notification Provider</span>
-              <span className="font-mono-tech text-[var(--ink-secondary)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border border-slate-200/80 bg-white/90 rounded-xl px-4 py-3">
+              <span className="font-medium text-[#0F172A]">Notification Provider</span>
+              <span className="text-[#475569]">
                 {cfg?.notification_provider || "simulated_no_provider"}
               </span>
             </div>
 
-            <div className="flex items-center justify-between border border-[var(--border-hairline)] rounded px-3 py-2">
-              <span className="font-medium">Browser Microphone Permission</span>
-              <span className="font-mono-tech text-[var(--brand-primary)]">{micPermission}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border border-slate-200/80 bg-white/90 rounded-xl px-4 py-3">
+              <span className="font-medium text-[#0F172A]">Browser Microphone Permission</span>
+              <span className="text-[#2563EB] font-medium capitalize">{micPermission}</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* Human-in-the-Loop Approval Policy */}
-      <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg p-5 space-y-4">
-        <div className="border-b border-[var(--border-hairline)] pb-3">
-          <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+      <div className="card-gradient border border-slate-200/90 rounded-2xl p-6 space-y-5">
+        <div className="border-b border-slate-200/80 pb-4">
+          <h2 className="type-card-title text-[#0F172A]">
             Human Approval &amp; Execution Policy
           </h2>
-          <p className="text-xs text-[var(--ink-secondary)]">
+          <p className="type-body mt-1">
             Controls when AI agent plans pause for Supervisor/Admin confirmation before writing records.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             {
               key: "require_approval_for_critical" as const,
@@ -255,18 +255,18 @@ export default function SettingsPage() {
           ].map((item) => (
             <label
               key={item.key}
-              className="flex items-start justify-between gap-3 border border-[var(--border-hairline)] rounded p-3.5 cursor-pointer hover:bg-[var(--surface-subtle)]/40"
+              className="flex items-start justify-between gap-3 border border-slate-200/90 bg-gradient-to-br from-white to-[#F4F7FF] rounded-xl p-4 cursor-pointer hover:border-indigo-300 transition-colors"
             >
               <div>
-                <p className="font-semibold text-[var(--ink-primary)]">{item.title}</p>
-                <p className="text-[var(--ink-secondary)] mt-0.5">{item.desc}</p>
+                <p className="text-[18px] font-medium text-[#0F172A]">{item.title}</p>
+                <p className="text-[15px] text-[#475569] mt-1 leading-relaxed">{item.desc}</p>
               </div>
               <input
                 type="checkbox"
                 disabled={savingPolicy}
                 checked={item.val}
                 onChange={(e) => togglePolicy(item.key, e.target.checked)}
-                className="mt-1 accent-[var(--accent-action)] w-4 h-4 cursor-pointer"
+                className="mt-1 accent-[#EA580C] w-5 h-5 cursor-pointer shrink-0"
               />
             </label>
           ))}
@@ -274,43 +274,41 @@ export default function SettingsPage() {
       </div>
 
       {/* Demo Mode Dataset Controls */}
-      <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-gradient-hero border border-indigo-200/70 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
-            Controlled Demonstration Dataset
+          <h2 className="type-card-title text-[#0F172A]">
+            Demo Sandbox Dataset
           </h2>
-          <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+          <p className="type-body mt-1">
             Seeds realistic construction-site and RouteSync records strictly inside the isolated{" "}
-            <span className="font-mono-tech">demo</span> workspace without touching{" "}
-            <span className="font-mono-tech">live</span> records.
+            <strong className="text-[#0F172A] font-medium">demo</strong> workspace without touching{" "}
+            <strong className="text-[#0F172A] font-medium">live</strong> records.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setConfirmResetOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-amber-500/40 bg-amber-500/12 text-[var(--status-warning)] text-xs font-semibold hover:bg-amber-500/20 cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-900 text-[16px] font-medium hover:from-amber-100 hover:to-orange-100 cursor-pointer shadow-2xs"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-4 h-4 text-amber-700" />
           Reset &amp; Seed Demo Data
         </button>
       </div>
 
       {confirmResetOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4">
-          <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg max-w-md w-full p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+          <div className="card-gradient border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <h3 className="type-card-title text-[#0F172A]">
               Confirm Demo Dataset Reset
             </h3>
-            <p className="text-xs text-[var(--ink-secondary)]">
-              This will clear existing records in the <span className="font-mono-tech">demo</span>{" "}
-              scope and re-seed 4 sample incidents, 3 tasks, and baseline audit logs. Your{" "}
-              <span className="font-mono-tech">live</span> records will not be touched.
+            <p className="type-body">
+              This will clear existing records in the demo scope and re-seed 4 sample incidents, 3 tasks, and baseline audit logs. Your live records will not be touched.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setConfirmResetOpen(false)}
-                className="px-3 py-1.5 rounded border border-[var(--border-hairline)] text-xs cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-[16px] font-medium text-[#0F172A] hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
@@ -318,7 +316,7 @@ export default function SettingsPage() {
                 type="button"
                 disabled={resetting}
                 onClick={handleResetDemo}
-                className="px-3.5 py-1.5 rounded bg-[var(--accent-action)] text-white text-xs font-medium cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-gradient-action text-white text-[16px] font-medium shadow-xs cursor-pointer"
               >
                 {resetting ? "Resetting..." : "Confirm Reset"}
               </button>

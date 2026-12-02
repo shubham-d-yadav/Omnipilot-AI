@@ -1,6 +1,8 @@
-# OmniPilot AI
-
-**One voice. Multiple specialist agents. Verified enterprise actions.**
+<div align="center">
+  <img src="frontend/public/brand-logo.svg" alt="OmniPilot AI Logo" width="112" />
+  <h1>OmniPilot AI</h1>
+  <p><strong>One voice. Multiple specialist agents. Verified enterprise actions.</strong></p>
+</div>
 
 OmniPilot AI is a real-time, voice-driven multi-agent enterprise automation platform built with **Next.js (TypeScript / Tailwind CSS / Three.js)**, **FastAPI (Python)**, **Google Agent Development Kit (ADK)**, **Gemini / Gemini Live API**, and **Google Cloud Firestore** (with local SQLite persistence fallback when Firestore credentials are not configured).
 
@@ -13,7 +15,7 @@ OmniPilot AI is a real-time, voice-driven multi-agent enterprise automation plat
 - **Language Reality**: Field teams naturally speak regional/code-switched speech (**Hinglish**, **Hindi**, **Tanglish**, **Indian English `en-IN`**) with mid-sentence corrections and background machinery noise.
 
 ### 2. Operational Friction
-Field incidents and delivery exceptions currently rely on disconnected WhatsApp voice notes, phone calls, paper logs, and manual multi-app ticketing. Creating an incident, checking staff availability, assigning a corrective task, notifying the site manager, and maintaining an audit trail takes **10–15 minutes per event** and leads to missed handoffs or duplicate tickets.
+Field incidents and delivery exceptions currently rely on disconnected WhatsApp voice notes, phone calls, paper logs, and manual multi-app ticketing. Creating an incident, checking staff availability, assigning a corrective task, notifying the site manager, and maintaining an audit trail takes **10-15 minutes per event** and leads to missed handoffs or duplicate tickets.
 
 ### 3. Action Execution Path
 1. **Speak**: Employee speaks in Hinglish, Tanglish, or English via `/voice` (Gemini Live API 16kHz PCM WebSocket `/ws/voice/live`, or browser SpeechRecognition + text fallback `/api/voice/process`).
@@ -26,7 +28,7 @@ Field incidents and delivery exceptions currently rely on disconnected WhatsApp 
 ### 4. Commercial Viability & Unit Economics
 - **Time Saved**: Replaces ~12 minutes of manual multi-system entry with a sub-second / ~15-second voice workflow (tracked live on the Overview ROI strip as `estimated_minutes_saved`).
 - **Error & Duplicate Reduction**: Directory-verified personnel assignment, content + idempotency-key deduplication, and low-confidence audio gating prevent ghost assignments and duplicate tickets.
-- **Unit Economics at Scale**: At Gemini Flash / Live pricing, each multi-step voice transaction costs fractions of a cent while automating ₹150–₹400 worth of supervisor/coordinator manual effort per incident or dispatch.
+- **Unit Economics at Scale**: At Gemini Flash / Live pricing, each multi-step voice transaction costs fractions of a cent while automating ₹150-₹400 worth of supervisor/coordinator manual effort per incident or dispatch.
 
 ---
 
@@ -106,7 +108,7 @@ npm run build
 
 ## API Endpoints Summary
 
-- `GET /api/health` — Backend, database mode, AI mode, and notification provider status
+- `GET /api/health` - Backend, database mode, AI mode, and notification provider status
 - `GET /api/incidents`, `POST /api/incidents`, `GET /api/incidents/{id}`, `PATCH /api/incidents/{id}`
 - `GET /api/tasks`, `POST /api/tasks`, `PATCH /api/tasks/{id}`
 - `GET /api/agents`, `GET /api/personnel`
@@ -115,8 +117,8 @@ npm run build
 - `GET /api/executions`, `GET /api/executions/{id}`, `POST /api/executions/{id}/approve`, `POST /api/executions/{id}/reject`
 - `POST /api/voice/process`
 - `GET /api/settings`, `PATCH /api/settings`, `POST /api/demo/reset`
-- `WS /ws/events` — Real-time dashboard and execution updates
-- `WS /ws/voice/live` — Bidirectional Gemini Live voice proxy
+- `WS /ws/events` - Real-time dashboard and execution updates
+- `WS /ws/voice/live` - Bidirectional Gemini Live voice proxy
 
 ---
 

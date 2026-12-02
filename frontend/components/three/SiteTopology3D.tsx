@@ -79,17 +79,17 @@ export function SiteTopology3D({
     const globeGeom = new THREE.BufferGeometry();
     globeGeom.setAttribute("position", new THREE.BufferAttribute(gPos, 3));
     const globeMat = new THREE.PointsMaterial({
-      color: 0x3b82f6,
+      color: 0x60a5fa,
       size: 0.028,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.65,
     });
     root.add(new THREE.Points(globeGeom, globeMat));
 
     const latMat = new THREE.MeshBasicMaterial({
-      color: 0x1e4b7a,
+      color: 0x4f46e5,
       transparent: true,
-      opacity: 0.18,
+      opacity: 0.25,
     });
     const eqRing = new THREE.Mesh(
       new THREE.TorusGeometry(radius * 1.01, 0.006, 6, 80),
@@ -215,24 +215,24 @@ export function SiteTopology3D({
   }, []);
 
   return (
-    <div className="relative rounded-lg overflow-hidden border border-[var(--border-hairline)] bg-gradient-to-br from-[#FFFFFF] via-[#EFF5FF] to-[#FFF2EA] text-[var(--ink-primary)] h-full flex flex-col justify-between shadow-sm">
-      <div className="px-4 py-2.5 border-b border-slate-200/80 bg-white/70 backdrop-blur-xs flex items-center justify-between text-[10px] font-mono-tech tracking-wider">
-        <span className="text-[var(--ink-secondary)] font-semibold">
-          03 // AGENT MESH TOPOLOGY
+    <div className="relative rounded-2xl overflow-hidden border border-slate-200/90 card-gradient text-[#0F172A] h-full flex flex-col justify-between">
+      <div className="px-5 py-4 border-b border-slate-200/80 flex items-center justify-between gap-2">
+        <span className="type-card-title truncate">
+          Agent Mesh Topology
         </span>
-        <span className="text-[#F06838] font-semibold">
-          {activeAgents} ACTIVE NODES
+        <span className="text-[15px] font-medium text-[#EA580C] shrink-0">
+          {activeAgents} active
         </span>
       </div>
 
-      <div className="relative h-[235px] w-full overflow-hidden">
+      <div className="relative h-[240px] mx-4 my-3 rounded-xl overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#172554] to-[#2E1065] border border-indigo-200/60">
         <div ref={mountRef} className="absolute inset-0" />
         <div className="pointer-events-none absolute inset-0">
           {labels.map((item) =>
             item.visible ? (
               <div
                 key={item.id}
-                className={`absolute -translate-y-1/2 px-2 py-0.5 rounded-full bg-white/90 border border-slate-200/90 shadow-xs text-[9px] font-mono-tech font-medium text-slate-800 whitespace-nowrap flex items-center gap-1 ${
+                className={`absolute -translate-y-1/2 px-2.5 py-0.5 rounded-full bg-white/95 border border-slate-200 text-[13px] font-medium text-[#0F172A] shadow-xs whitespace-nowrap flex items-center gap-1.5 ${
                   item.alignLeft ? "-translate-x-full -ml-2" : "translate-x-2.5"
                 }`}
                 style={{ left: `${item.x}px`, top: `${item.y}px` }}
@@ -248,27 +248,27 @@ export function SiteTopology3D({
         </div>
       </div>
 
-      <div className="px-4 py-2.5 border-t border-slate-200/80 bg-white/75 backdrop-blur-xs grid grid-cols-3 gap-2 text-[11px] font-mono-tech">
+      <div className="px-5 py-3.5 border-t border-slate-200/80 bg-gradient-to-r from-[#F4F7FF] to-[#FFF6F1] grid grid-cols-3 gap-2 text-[15px]">
         <div>
-          <span className="text-[var(--ink-muted)] block text-[9px]">SUPERVISOR</span>
-          <span className="text-[#059669] font-semibold">ONLINE</span>
+          <span className="text-[#64748B] block text-[13px]">Supervisor</span>
+          <span className="text-emerald-700 font-medium">Online</span>
         </div>
         <div>
-          <span className="text-[var(--ink-muted)] block text-[9px]">ZONES TRACKED</span>
-          <span className="text-[var(--ink-primary)] font-semibold">
-            {totalIncidents} RECORDED
+          <span className="text-[#64748B] block text-[13px]">Zones tracked</span>
+          <span className="text-[#0F172A] font-medium">
+            {totalIncidents} recorded
           </span>
         </div>
         <div className="text-right">
-          <span className="text-[var(--ink-muted)] block text-[9px]">CRITICAL PULSE</span>
+          <span className="text-[#64748B] block text-[13px]">Status</span>
           <span
             className={
               criticalCount > 0
-                ? "text-[#DC2626] font-semibold"
-                : "text-[var(--ink-secondary)] font-semibold"
+                ? "text-red-700 font-medium"
+                : "text-[#475569] font-medium"
             }
           >
-            {criticalCount > 0 ? `${criticalCount} ALERT` : "NOMINAL"}
+            {criticalCount > 0 ? `${criticalCount} alert` : "Nominal"}
           </span>
         </div>
       </div>

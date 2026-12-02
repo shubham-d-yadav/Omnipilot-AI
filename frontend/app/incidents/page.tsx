@@ -30,7 +30,7 @@ import {
 } from "@/components/StatusBadges";
 import { ExecutionTimeline } from "@/components/ExecutionTimeline";
 
-// Small helper because fetchExecution wasn't exported yet — let's use fetchExecutions or inline
+// Small helper because fetchExecution wasn't exported yet - use fetchExecutions or inline
 async function loadExecutionById(
   identity: Parameters<typeof fetchTasks>[0],
   executionId: string
@@ -269,12 +269,12 @@ export default function IncidentsPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Toolbar */}
-      <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 flex-1">
-          <div className="flex items-center bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 w-60">
-            <Search className="w-3.5 h-3.5 text-[var(--ink-secondary)] mr-2" />
+      <div className="card-gradient border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-3 flex-1 min-w-0">
+          <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 w-full lg:w-64 shadow-2xs">
+            <Search className="w-4 h-4 text-[#64748B] mr-2.5 shrink-0" />
             <input
               type="text"
               value={search}
@@ -283,7 +283,7 @@ export default function IncidentsPage() {
                 setSearch(e.target.value);
               }}
               placeholder="Search title, ID, owner..."
-              className="bg-transparent text-xs text-[var(--ink-primary)] focus:outline-none w-full"
+              className="bg-transparent text-[16px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none w-full min-w-0"
             />
           </div>
 
@@ -295,7 +295,7 @@ export default function IncidentsPage() {
               setLocationFilter(e.target.value);
             }}
             placeholder="Filter location (e.g. Block C)"
-            className="bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 text-xs text-[var(--ink-primary)] w-44 focus:outline-none"
+            className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A] placeholder-[#94A3B8] w-full lg:w-52 focus:outline-none shadow-2xs"
           />
 
           <select
@@ -304,7 +304,7 @@ export default function IncidentsPage() {
               setPage(1);
               setSeverityFilter(e.target.value);
             }}
-            className="bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 text-xs text-[var(--ink-primary)]"
+            className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A] cursor-pointer shadow-2xs w-full lg:w-auto"
           >
             <option value="">All Severities</option>
             <option value="Critical">Critical</option>
@@ -319,7 +319,7 @@ export default function IncidentsPage() {
               setPage(1);
               setStatusFilter(e.target.value);
             }}
-            className="bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 text-xs text-[var(--ink-primary)]"
+            className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A] cursor-pointer shadow-2xs w-full lg:w-auto"
           >
             <option value="">All Statuses</option>
             <option value="Reported">Reported</option>
@@ -334,7 +334,7 @@ export default function IncidentsPage() {
           <select
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value as "desc" | "asc")}
-            className="bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 text-xs text-[var(--ink-primary)]"
+            className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A] cursor-pointer shadow-2xs w-full sm:col-span-2 lg:w-auto"
           >
             <option value="desc">Newest First</option>
             <option value="asc">Oldest First</option>
@@ -344,112 +344,153 @@ export default function IncidentsPage() {
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[var(--accent-action)] text-white text-xs font-medium hover:bg-[var(--accent-action-hover)] cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-action text-white text-[16px] font-medium shadow-xs cursor-pointer w-full lg:w-auto shrink-0"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4" />
           New Incident
         </button>
       </div>
 
-      {/* Table */}
-      <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg overflow-hidden">
+      {/* Table (Desktop/Tablet) + Mobile Card List */}
+      <div className="card-gradient border border-slate-200/90 rounded-2xl overflow-hidden">
         {loading && incidents.length === 0 ? (
           <div className="p-6 space-y-3">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-10 bg-[var(--surface-subtle)] animate-pulse rounded" />
+              <div key={i} className="h-11 bg-slate-100 animate-pulse rounded-lg" />
             ))}
           </div>
         ) : incidents.length === 0 ? (
-          <div className="p-12 text-center space-y-2">
-            <ShieldAlert className="w-6 h-6 text-[var(--ink-secondary)] mx-auto" />
-            <p className="text-sm font-medium text-[var(--ink-primary)]">No matching incidents</p>
-            <p className="text-xs text-[var(--ink-secondary)]">
+          <div className="p-12 text-center space-y-2.5">
+            <ShieldAlert className="w-7 h-7 text-[#64748B] mx-auto" />
+            <p className="text-[20px] font-medium text-[#0F172A]">No matching incidents</p>
+            <p className="type-body">
               Adjust your filters or register a new incident via Voice Command.
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60 text-[11px] font-mono-tech uppercase text-[var(--ink-secondary)]">
-                  <th className="py-2.5 px-4">ID</th>
-                  <th className="py-2.5 px-4">Title &amp; Category</th>
-                  <th className="py-2.5 px-4">Location</th>
-                  <th className="py-2.5 px-4">Severity</th>
-                  <th className="py-2.5 px-4">Assigned</th>
-                  <th className="py-2.5 px-4">Status</th>
-                  <th className="py-2.5 px-4">Verification</th>
-                  <th className="py-2.5 px-4">Created</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-hairline)] text-xs">
-                {incidents.map((inc) => (
-                  <tr
-                    key={inc.incident_id}
-                    onClick={() => openDetail(inc)}
-                    className={`cursor-pointer hover:bg-[var(--surface-subtle)]/60 transition-colors ${
-                      inc.severity === "Critical" ? "border-l-2 border-l-[var(--status-critical)]" : ""
-                    }`}
-                  >
-                    <td className="py-3 px-4 font-mono-tech font-medium text-[var(--brand-primary)] whitespace-nowrap">
+          <>
+            {/* Mobile Cards */}
+            <div className="md:hidden divide-y divide-slate-200/70">
+              {incidents.map((inc) => (
+                <button
+                  key={inc.incident_id}
+                  type="button"
+                  onClick={() => openDetail(inc)}
+                  className={`w-full text-left p-4 space-y-2.5 hover:bg-blue-50/40 transition-colors cursor-pointer ${
+                    inc.severity === "Critical" ? "border-l-4 border-l-[var(--status-critical)]" : ""
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[14px] font-medium text-[#2563EB] tabular-nums">
                       {inc.incident_id}
-                    </td>
-                    <td className="py-3 px-4 min-w-[200px]">
-                      <p className="font-medium text-[var(--ink-primary)]">{inc.title}</p>
-                      <p className="text-[11px] text-[var(--ink-secondary)]">{inc.hazard_category}</p>
-                    </td>
-                    <td className="py-3 px-4 text-[var(--ink-primary)] whitespace-nowrap">
-                      {inc.location}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <SeverityBadge severity={inc.severity} />
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <p className="font-medium text-[var(--ink-primary)]">
-                        {inc.assigned_person || "Unassigned"}
-                      </p>
-                      <p className="text-[11px] font-mono-tech text-[var(--ink-secondary)] uppercase">
-                        {inc.assigned_agent}
-                      </p>
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
                       <StatusBadge status={inc.status} />
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <VerificationBadge status={inc.verification_status} />
-                    </td>
-                    <td className="py-3 px-4 font-mono-tech text-[11px] text-[var(--ink-secondary)] whitespace-nowrap">
-                      {new Date(inc.created_at).toLocaleString()}
-                    </td>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-[16px] font-medium text-[#0F172A] leading-snug">
+                      {inc.title}
+                    </p>
+                    <p className="text-[14px] text-[#475569] mt-0.5">
+                      {inc.location}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#475569]">
+                    <span>
+                      {inc.assigned_person || "Unassigned"} · {inc.assigned_agent}
+                    </span>
+                    <VerificationBadge status={inc.verification_status} />
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200/80 bg-slate-50/70 text-[12px] uppercase tracking-wider text-[#64748B]">
+                    <th className="py-3 px-3 font-medium">ID</th>
+                    <th className="py-3 px-3 font-medium">Title &amp; Category</th>
+                    <th className="py-3 px-3 font-medium">Location</th>
+                    <th className="py-3 px-3 font-medium">Severity</th>
+                    <th className="py-3 px-3 font-medium">Assigned</th>
+                    <th className="py-3 px-3 font-medium">Status</th>
+                    <th className="py-3 px-3 font-medium">Verification</th>
+                    <th className="py-3 px-3 font-medium">Created</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200/70 text-[14px]">
+                  {incidents.map((inc) => (
+                    <tr
+                      key={inc.incident_id}
+                      onClick={() => openDetail(inc)}
+                      className={`cursor-pointer hover:bg-blue-50/40 transition-colors ${
+                        inc.severity === "Critical" ? "border-l-2 border-l-[var(--status-critical)]" : ""
+                      }`}
+                    >
+                      <td className="py-3.5 px-3 font-medium text-[#2563EB] whitespace-nowrap tabular-nums">
+                        {inc.incident_id}
+                      </td>
+                      <td className="py-3.5 px-3 max-w-[200px]">
+                        <p className="font-medium text-[#0F172A] line-clamp-2">{inc.title}</p>
+                        <p className="text-[13px] text-[#475569]">{inc.hazard_category}</p>
+                      </td>
+                      <td className="py-3.5 px-3 text-[#0F172A] max-w-[180px]">
+                        {inc.location}
+                      </td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <SeverityBadge severity={inc.severity} />
+                      </td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <p className="font-medium text-[#0F172A]">
+                          {inc.assigned_person || "Unassigned"}
+                        </p>
+                        <p className="text-[12px] text-[#64748B] uppercase">
+                          {inc.assigned_agent}
+                        </p>
+                      </td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <StatusBadge status={inc.status} />
+                      </td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <VerificationBadge status={inc.verification_status} />
+                      </td>
+                      <td className="py-3.5 px-3 text-[13px] text-[#475569] whitespace-nowrap tabular-nums">
+                        {new Date(inc.created_at).toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {/* Pagination */}
-        <div className="px-4 py-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-xs text-[var(--ink-secondary)]">
+        <div className="px-5 py-3.5 border-t border-slate-200/80 flex items-center justify-between text-[14px] text-[#475569]">
           <span>
             Showing {incidents.length} of {total} incidents
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="px-2.5 py-1 rounded border border-[var(--border-hairline)] bg-[var(--surface-card)] disabled:opacity-40 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[#0F172A] text-[14px] font-medium disabled:opacity-40 cursor-pointer"
             >
               Prev
             </button>
-            <span className="font-mono-tech">
+            <span className="tabular-nums text-[#0F172A]">
               {page} / {totalPages}
             </span>
             <button
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="px-2.5 py-1 rounded border border-[var(--border-hairline)] bg-[var(--surface-card)] disabled:opacity-40 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[#0F172A] text-[14px] font-medium disabled:opacity-40 cursor-pointer"
             >
               Next
             </button>
@@ -459,45 +500,45 @@ export default function IncidentsPage() {
 
       {/* Detail Slide-Over */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-xs">
-          <div className="w-full max-w-2xl bg-[var(--surface-subtle)] h-full overflow-y-auto border-l border-[var(--border-hairline)] p-6 space-y-5">
-            <div className="flex items-start justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/35 backdrop-blur-xs">
+          <div className="w-full max-w-2xl bg-gradient-to-b from-white via-[#F7F9FF] to-[#F5F2FF] h-full overflow-y-auto border-l border-slate-200 p-6 space-y-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono-tech text-xs font-semibold text-[var(--brand-primary)] bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm px-2 py-0.5 rounded">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[14px] font-medium text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md tabular-nums">
                     {selected.incident_id}
                   </span>
                   <SeverityBadge severity={selected.severity} />
                   <VerificationBadge status={selected.verification_status} />
                 </div>
-                <h2 className="text-base font-semibold text-[var(--ink-primary)] mt-2">
+                <h2 className="type-card-title text-[#0F172A] mt-3">
                   {selected.title}
                 </h2>
-                <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+                <p className="text-[15px] text-[#475569] mt-1">
                   {selected.location} · Reported by {selected.reported_by}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="p-1.5 rounded border border-[var(--border-hairline)] bg-[var(--surface-card)] cursor-pointer"
+                className="p-2 rounded-lg border border-slate-200 bg-white text-[#0F172A] cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg p-4 space-y-3 text-xs">
-              <p className="text-[var(--ink-primary)] leading-relaxed">{selected.description}</p>
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[var(--border-hairline)]">
+            <div className="card-gradient border border-slate-200/90 rounded-2xl p-5 space-y-4">
+              <p className="text-[17px] text-[#0F172A] leading-relaxed">{selected.description}</p>
+              <div className="grid grid-cols-2 gap-4 pt-3 border-t border-slate-200/80 text-[15px]">
                 <div>
-                  <span className="text-[var(--ink-secondary)] block">Department</span>
-                  <span className="font-medium text-[var(--ink-primary)]">
+                  <span className="text-[#64748B] block text-[13px]">Department</span>
+                  <span className="font-medium text-[#0F172A]">
                     {selected.assigned_department}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[var(--ink-secondary)] block">Verification Notes</span>
-                  <span className="font-mono-tech text-[11px] text-[var(--status-success)]">
+                  <span className="text-[#64748B] block text-[13px]">Verification Notes</span>
+                  <span className="text-[14px] text-emerald-700 font-medium">
                     {selected.verification_notes || "Verified"}
                   </span>
                 </div>
@@ -505,19 +546,19 @@ export default function IncidentsPage() {
             </div>
 
             {/* Editable Controls (Supervisor/Admin) */}
-            <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg p-4 space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+            <div className="card-gradient border border-slate-200/90 rounded-2xl p-5 space-y-4">
+              <h3 className="text-[18px] font-medium text-[#0F172A]">
                 Update Incident &amp; Assignment
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] text-[var(--ink-secondary)] mb-1">
+                  <label className="block text-[14px] text-[#475569] mb-1.5">
                     Status
                   </label>
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as IncidentStatus)}
-                    className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 text-xs"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A]"
                   >
                     <option value="Reported">Reported</option>
                     <option value="Awaiting Approval">Awaiting Approval</option>
@@ -529,13 +570,13 @@ export default function IncidentsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[var(--ink-secondary)] mb-1">
+                  <label className="block text-[14px] text-[#475569] mb-1.5">
                     Assigned Specialist
                   </label>
                   <select
                     value={editAssignee}
                     onChange={(e) => setEditAssignee(e.target.value)}
-                    className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 text-xs"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A]"
                   >
                     <option value="">Unassigned</option>
                     {personnel.map((p) => (
@@ -547,14 +588,14 @@ export default function IncidentsPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] text-[var(--ink-secondary)] mb-1">
+                <label className="block text-[14px] text-[#475569] mb-1.5">
                   Corrective Action Plan
                 </label>
                 <textarea
                   rows={2}
                   value={editCorrective}
                   onChange={(e) => setEditCorrective(e.target.value)}
-                  className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 text-xs"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A]"
                 />
               </div>
               <div className="flex justify-end">
@@ -562,7 +603,7 @@ export default function IncidentsPage() {
                   type="button"
                   disabled={savingEdit}
                   onClick={handleSaveDetail}
-                  className="px-3.5 py-1.5 rounded bg-[var(--brand-navy)] text-white text-xs font-medium hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-brand text-white text-[16px] font-medium shadow-xs disabled:opacity-50 cursor-pointer"
                 >
                   {savingEdit ? "Saving & Verifying..." : "Save Changes"}
                 </button>
@@ -570,24 +611,24 @@ export default function IncidentsPage() {
             </div>
 
             {/* Linked Tasks */}
-            <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg p-4 space-y-2.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+            <div className="card-gradient border border-slate-200/90 rounded-2xl p-5 space-y-3">
+              <h3 className="text-[18px] font-medium text-[#0F172A]">
                 Linked Corrective Tasks ({linkedTasks.length})
               </h3>
               {linkedTasks.length === 0 ? (
-                <p className="text-xs text-[var(--ink-secondary)]">No tasks linked to this incident.</p>
+                <p className="text-[15px] text-[#475569]">No tasks linked to this incident.</p>
               ) : (
                 linkedTasks.map((t) => (
                   <div
                     key={t.task_id}
-                    className="flex items-center justify-between border border-[var(--border-hairline)] rounded px-3 py-2 text-xs"
+                    className="flex items-center justify-between border border-slate-200/80 bg-white rounded-xl px-4 py-3 text-[15px]"
                   >
                     <div>
-                      <span className="font-mono-tech text-[var(--brand-primary)] mr-2">
+                      <span className="text-[#2563EB] font-medium mr-2 tabular-nums">
                         {t.task_id}
                       </span>
-                      <span className="font-medium text-[var(--ink-primary)]">{t.title}</span>
-                      <p className="text-[11px] text-[var(--ink-secondary)]">
+                      <span className="font-medium text-[#0F172A]">{t.title}</span>
+                      <p className="text-[13px] text-[#475569] mt-0.5">
                         Owner: {t.assigned_person || "Unassigned"}
                       </p>
                     </div>
@@ -609,37 +650,37 @@ export default function IncidentsPage() {
 
       {/* Create Incident Modal */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
           <form
             onSubmit={handleCreate}
-            className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg max-w-lg w-full p-5 space-y-4"
+            className="card-gradient border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-              <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+            <div className="flex items-center justify-between border-b border-slate-200/80 pb-4">
+              <h2 className="type-card-title text-[#0F172A]">
                 Register New Incident
               </h2>
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="p-1 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+                className="p-1.5 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3 text-[15px]">
               <div>
-                <label className="block text-[var(--ink-secondary)] mb-1">Title *</label>
+                <label className="block text-[#475569] mb-1.5">Title *</label>
                 <input
                   required
                   minLength={3}
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g., Exposed electrical conduit"
-                  className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-3 py-1.5"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A]"
                 />
               </div>
               <div>
-                <label className="block text-[var(--ink-secondary)] mb-1">Description *</label>
+                <label className="block text-[#475569] mb-1.5">Description *</label>
                 <textarea
                   required
                   minLength={5}
@@ -647,34 +688,34 @@ export default function IncidentsPage() {
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   placeholder="Detailed hazard description..."
-                  className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-3 py-1.5"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A]"
                 />
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-3 sm:col-span-1">
-                  <label className="block text-[var(--ink-secondary)] mb-1">Block</label>
+                  <label className="block text-[#475569] mb-1.5">Block</label>
                   <input
                     value={newBlock}
                     onChange={(e) => setNewBlock(e.target.value)}
                     placeholder="Block C"
-                    className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-[16px] text-[#0F172A]"
                   />
                 </div>
                 <div className="col-span-3 sm:col-span-1">
-                  <label className="block text-[var(--ink-secondary)] mb-1">Floor</label>
+                  <label className="block text-[#475569] mb-1.5">Floor</label>
                   <input
                     value={newFloor}
                     onChange={(e) => setNewFloor(e.target.value)}
                     placeholder="2nd Floor"
-                    className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-[16px] text-[#0F172A]"
                   />
                 </div>
                 <div className="col-span-3 sm:col-span-1">
-                  <label className="block text-[var(--ink-secondary)] mb-1">Severity</label>
+                  <label className="block text-[#475569] mb-1.5">Severity</label>
                   <select
                     value={newSeverity}
                     onChange={(e) => setNewSeverity(e.target.value as Severity)}
-                    className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-[16px] text-[#0F172A]"
                   >
                     <option value="Critical">Critical</option>
                     <option value="High">High</option>
@@ -684,30 +725,30 @@ export default function IncidentsPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-[var(--ink-secondary)] mb-1">Full Location *</label>
+                <label className="block text-[#475569] mb-1.5">Full Location *</label>
                 <input
                   required
                   value={newLocation}
                   onChange={(e) => setNewLocation(e.target.value)}
                   placeholder="Block C, 2nd Floor near Staircase"
-                  className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-3 py-1.5"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A]"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[var(--ink-secondary)] mb-1">Category</label>
+                  <label className="block text-[#475569] mb-1.5">Category</label>
                   <input
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value)}
-                    className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[var(--ink-secondary)] mb-1">Assign Specialist</label>
+                  <label className="block text-[#475569] mb-1.5">Assign Specialist</label>
                   <select
                     value={newAssignee}
                     onChange={(e) => setNewAssignee(e.target.value)}
-                    className="w-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A]"
                   >
                     <option value="">Unassigned</option>
                     {personnel.map((p) => (
@@ -719,18 +760,18 @@ export default function IncidentsPage() {
                 </div>
               </div>
             </div>
-            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
+            <div className="flex justify-end gap-3 pt-3 border-t border-slate-200/80">
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="px-3 py-1.5 rounded border border-[var(--border-hairline)] text-xs cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-[16px] font-medium text-[#0F172A] hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={creating}
-                className="px-3.5 py-1.5 rounded bg-[var(--accent-action)] text-white text-xs font-medium hover:bg-[var(--accent-action-hover)] disabled:opacity-50 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-gradient-action text-white text-[16px] font-medium shadow-xs disabled:opacity-50 cursor-pointer"
               >
                 {creating ? "Creating..." : "Register Incident"}
               </button>

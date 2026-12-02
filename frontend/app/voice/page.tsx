@@ -135,7 +135,7 @@ export default function VoiceCommandCentrePage() {
       return {
         voiceMode: "speech_and_text_fallback" as const,
         modeNote:
-          "Gemini Live API credentials not configured — active mode: Browser Speech Recognition + Text Fallback",
+          "Gemini Live API credentials not configured - active mode: Browser Speech Recognition + Text Fallback",
       };
     }
     return {
@@ -532,7 +532,7 @@ export default function VoiceCommandCentrePage() {
       ws.onerror = () => {
         setRuntimeOverride({
           mode: "speech_and_text_fallback",
-          note: "Gemini Live WebSocket unavailable — switched to Speech + Text Fallback",
+          note: "Gemini Live WebSocket unavailable - switched to Speech + Text Fallback",
         });
         startBrowserSpeechRecognition();
       };
@@ -550,7 +550,7 @@ export default function VoiceCommandCentrePage() {
       if (!SpeechRec) {
         setRuntimeOverride({
           mode: "speech_and_text_fallback",
-          note: "Microphone active (Web Speech API unsupported in this browser — type transcript below or stop to submit).",
+          note: "Microphone active (Web Speech API unsupported in this browser - type transcript below or stop to submit).",
         });
         return;
       }
@@ -614,33 +614,33 @@ export default function VoiceCommandCentrePage() {
   return (
     <div className="space-y-6">
       {/* Voice Mode Status Strip */}
-      <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-        <div className="flex items-center gap-2.5">
+      <div className="card-gradient border border-slate-200/90 rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
           <span
-            className={`w-2 h-2 rounded-full ${
+            className={`w-2.5 h-2.5 rounded-full ${
               voiceMode === "gemini_live_api"
                 ? "bg-[var(--status-success)]"
                 : "bg-[var(--status-warning)]"
             }`}
           />
-          <span className="text-xs font-semibold text-[var(--ink-primary)]">
+          <span className="text-[16px] font-medium text-[#0F172A]">
             Active Voice Mode:{" "}
-            <span className="font-mono-tech text-[var(--brand-primary)]">
+            <span className="text-[#2563EB]">
               {voiceMode === "gemini_live_api"
                 ? "Gemini Live Bidirectional Audio"
                 : "Speech / Text Fallback -> Backend Orchestrator"}
             </span>
           </span>
         </div>
-        <p className="text-xs text-[var(--ink-secondary)]">{modeNote}</p>
+        <p className="text-[15px] text-[#475569]">{modeNote}</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Voice Interaction Console */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] rounded-lg p-5 space-y-4 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+        <div className="lg:col-span-5 space-y-5">
+          <div className="card-gradient border border-slate-200/90 rounded-2xl p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="type-card-title text-[#0F172A]">
                 Voice Interaction Console
               </h2>
               <div className="flex flex-wrap items-center gap-2">
@@ -648,7 +648,7 @@ export default function VoiceCommandCentrePage() {
                   aria-label="Voice recognition language"
                   value={speechLang}
                   onChange={(e) => setSpeechLang(e.target.value)}
-                  className="bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded-md px-2 py-1 text-[11px] font-mono-tech text-[var(--ink-primary)] cursor-pointer"
+                  className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-[14px] text-[#0F172A] cursor-pointer shadow-2xs"
                 >
                   <option value="en-IN">en-IN (Hinglish/IN)</option>
                   <option value="hi-IN">hi-IN (Hindi)</option>
@@ -658,10 +658,10 @@ export default function VoiceCommandCentrePage() {
                 <button
                   type="button"
                   onClick={() => setSimulateNoise((v) => !v)}
-                  className={`px-2 py-1 rounded-md border text-[11px] font-mono-tech cursor-pointer ${
+                  className={`px-3 py-2 rounded-xl border text-[14px] font-medium cursor-pointer transition-colors ${
                     simulateNoise
                       ? "bg-amber-50 border-amber-300 text-amber-800"
-                      : "border-[var(--border-hairline)] text-[var(--ink-secondary)]"
+                      : "border-slate-200 bg-white text-[#475569] hover:text-[#0F172A]"
                   }`}
                   title="Test low-confidence noisy field exception"
                 >
@@ -670,13 +670,13 @@ export default function VoiceCommandCentrePage() {
                 <button
                   type="button"
                   onClick={() => setTtsEnabled((v) => !v)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[var(--border-hairline)] text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-[14px] font-medium text-[#475569] hover:text-[#0F172A] cursor-pointer shadow-2xs"
                   title="Toggle spoken responses"
                 >
                   {ttsEnabled ? (
-                    <Volume2 className="w-3.5 h-3.5 text-[var(--status-success)]" />
+                    <Volume2 className="w-4 h-4 text-[var(--status-success)]" />
                   ) : (
-                    <VolumeX className="w-3.5 h-3.5" />
+                    <VolumeX className="w-4 h-4" />
                   )}
                   {ttsEnabled ? "Audio On" : "Muted"}
                 </button>
@@ -684,9 +684,9 @@ export default function VoiceCommandCentrePage() {
                   <button
                     type="button"
                     onClick={stopSpeaking}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[var(--status-critical)] text-white text-xs cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--status-critical)] text-white text-[14px] font-medium cursor-pointer"
                   >
-                    <Square className="w-3 h-3 fill-current" />
+                    <Square className="w-3.5 h-3.5 fill-current" />
                     Stop
                   </button>
                 )}
@@ -702,17 +702,17 @@ export default function VoiceCommandCentrePage() {
             />
 
             {liveInterim && (
-              <div className="bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded-md p-3 text-xs">
-                <p className="font-mono-tech text-[10px] uppercase text-[var(--ink-muted)] mb-1">
+              <div className="bg-blue-50/70 border border-blue-200/80 rounded-xl p-4">
+                <p className="text-[12px] uppercase tracking-wider text-[#2563EB] font-medium mb-1">
                   Live Transcript
                 </p>
-                <p className="text-[var(--ink-primary)]">{liveInterim}</p>
+                <p className="text-[16px] text-[#0F172A] leading-relaxed">{liveInterim}</p>
               </div>
             )}
 
             {errorMsg && (
-              <div className="bg-red-500/10 border border-red-500/30 rounded-md p-3 text-xs text-[var(--status-critical)] flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-[15px] text-red-800 flex items-start gap-2.5">
+                <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
                 <span>{errorMsg}</span>
               </div>
             )}
@@ -726,48 +726,48 @@ export default function VoiceCommandCentrePage() {
                 setTranscriptDraft("");
                 submitTranscript(txt);
               }}
-              className="space-y-2 pt-2 border-t border-[var(--border-hairline)]"
+              className="space-y-2.5 pt-3 border-t border-slate-200/80"
             >
-              <label className="block text-[11px] font-mono-tech uppercase text-[var(--ink-muted)]">
-                Instruction Input / Fallback Transcript
+              <label className="block text-[14px] font-medium text-[#475569]">
+                Speak or Type Instruction
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2.5">
                 <input
                   type="text"
                   value={transcriptDraft}
                   onChange={(e) => setTranscriptDraft(e.target.value)}
-                  placeholder="Describe an operational incident or shipment delay..."
-                  className="flex-1 bg-[var(--surface-app)] border border-[var(--border-hairline)] rounded-md px-3 py-2 text-xs text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:outline-none focus:border-[var(--brand-primary)]"
+                  placeholder="Describe a hazard or shipment delay..."
+                  className="flex-1 min-w-0 bg-white border border-slate-200 rounded-xl px-4 py-3 text-[16px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#2563EB] shadow-2xs"
                 />
                 <button
                   type="submit"
                   disabled={!transcriptDraft.trim() || orbState === "processing"}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[var(--accent-action)] text-white text-xs font-medium hover:bg-[var(--accent-action-hover)] disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-action text-white text-[16px] font-medium shadow-xs disabled:opacity-50 cursor-pointer shrink-0"
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-4 h-4" />
                   Run
                 </button>
               </div>
             </form>
 
-            {/* Sample Evaluator Commands */}
-            <div className="space-y-2 pt-2 border-t border-[var(--border-hairline)]">
-              <p className="text-[11px] font-mono-tech uppercase text-[var(--ink-muted)] flex items-center gap-1.5">
-                <Sparkles className="w-3 h-3 text-[var(--accent-action)]" />
-                Quick Evaluator Test Prompts
+            {/* Sample Commands */}
+            <div className="space-y-2.5 pt-3 border-t border-slate-200/80">
+              <p className="text-[14px] font-medium text-[#475569] flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-[#EA580C]" />
+                Suggested Voice Commands
               </p>
-              <div className="grid grid-cols-1 gap-1.5">
+              <div className="grid grid-cols-1 gap-2">
                 {SAMPLE_COMMANDS.map((cmd) => (
                   <button
                     key={cmd.label}
                     type="button"
                     onClick={() => submitTranscript(cmd.text)}
-                    className="text-left border border-[var(--border-hairline)] rounded-md px-3 py-2 bg-[var(--surface-subtle)]/60 hover:bg-[var(--surface-hover)] hover:border-[var(--brand-primary)]/40 transition-colors cursor-pointer"
+                    className="text-left border border-slate-200/90 rounded-xl px-4 py-3 bg-gradient-to-r from-white to-[#F4F7FF] hover:from-blue-50/70 hover:to-indigo-50/70 hover:border-indigo-300 transition-colors cursor-pointer shadow-2xs"
                   >
-                    <p className="text-xs font-medium text-[var(--brand-primary)]">
+                    <p className="text-[15px] font-medium text-[#2563EB]">
                       {cmd.label}
                     </p>
-                    <p className="text-[11px] text-[var(--ink-secondary)] truncate">
+                    <p className="text-[14px] text-[#475569] truncate">
                       {cmd.text}
                     </p>
                   </button>
@@ -777,47 +777,49 @@ export default function VoiceCommandCentrePage() {
           </div>
 
           {/* Conversation History */}
-          <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] rounded-lg p-4 space-y-3 shadow-sm">
+          <div className="card-gradient border border-slate-200/90 rounded-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+              <h3 className="text-[20px] font-medium text-[#0F172A]">
                 Session Transcript History
               </h3>
-              <span className="font-mono-tech text-[11px] text-[var(--ink-muted)]">
+              <span className="text-[14px] text-[#64748B] tabular-nums">
                 {conversation.length} turns
               </span>
             </div>
             {conversation.length === 0 ? (
-              <p className="text-xs text-[var(--ink-secondary)] py-4 text-center">
+              <p className="type-body py-4 text-center">
                 Speak via the 3D acoustic sphere or select a sample command to start.
               </p>
             ) : (
-              <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+              <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
                 {conversation.map((turn) => (
                   <div
                     key={turn.id}
-                    className={`rounded-md border px-3 py-2 text-xs ${
+                    className={`rounded-xl border px-4 py-3 ${
                       turn.role === "user"
-                        ? "bg-[var(--surface-subtle)] border-[var(--border-hairline)]"
+                        ? "bg-white border-slate-200"
                         : turn.role === "system"
-                        ? "bg-red-500/10 border-red-500/30 text-[var(--status-critical)]"
-                        : "bg-sky-500/8 border-sky-500/20"
+                        ? "bg-red-50 border-red-200 text-red-800"
+                        : "bg-gradient-to-r from-blue-50/80 to-indigo-50/70 border-indigo-200/80"
                     }`}
                   >
-                    <div className="flex items-center justify-between text-[10px] font-mono-tech text-[var(--ink-muted)] mb-1">
-                      <span className="uppercase font-semibold">
+                    <div className="flex items-center justify-between text-[13px] text-[#64748B] mb-1.5">
+                      <span className="uppercase font-medium">
                         {turn.role === "user" ? (
-                          <span className="inline-flex items-center gap-1">
-                            <Mic className="w-3 h-3" /> {identity.userName}
+                          <span className="inline-flex items-center gap-1.5 text-[#0F172A]">
+                            <Mic className="w-3.5 h-3.5" /> {identity.userName}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[var(--brand-primary)]">
-                            <Bot className="w-3 h-3" /> OmniPilot AI
+                          <span className="inline-flex items-center gap-1.5 text-[#2563EB]">
+                            <Bot className="w-3.5 h-3.5" /> OmniPilot AI
                           </span>
                         )}
                       </span>
-                      <span>{new Date(turn.timestamp).toLocaleTimeString()}</span>
+                      <span className="tabular-nums">
+                        {new Date(turn.timestamp).toLocaleTimeString()}
+                      </span>
                     </div>
-                    <p className="text-[var(--ink-primary)] leading-relaxed">
+                    <p className="text-[16px] text-[#0F172A] leading-relaxed">
                       {turn.text}
                     </p>
                   </div>
@@ -828,7 +830,7 @@ export default function VoiceCommandCentrePage() {
         </div>
 
         {/* Right Column: Live Execution Timeline & Approval */}
-        <div className="lg:col-span-7 space-y-4">
+        <div className="lg:col-span-7 space-y-5">
           {activeExecution ? (
             <ExecutionTimeline
               execution={activeExecution}
@@ -839,12 +841,12 @@ export default function VoiceCommandCentrePage() {
               }}
             />
           ) : (
-            <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] rounded-lg p-12 text-center space-y-2 shadow-sm">
-              <Bot className="w-8 h-8 text-[var(--brand-primary)] mx-auto" />
-              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+            <div className="card-gradient border border-slate-200/90 rounded-2xl p-12 text-center space-y-3">
+              <Bot className="w-9 h-9 text-[#2563EB] mx-auto" />
+              <h3 className="type-card-title text-[#0F172A]">
                 No Execution Selected
               </h3>
-              <p className="text-xs text-[var(--ink-secondary)] max-w-md mx-auto">
+              <p className="type-body max-w-lg mx-auto">
                 Issue a spoken or typed instruction on the left. Every Supervisor classification, specialist plan, approval gate, and backend verification step will stream here in real time.
               </p>
             </div>
@@ -852,11 +854,11 @@ export default function VoiceCommandCentrePage() {
 
           {/* Recent Executions Selector */}
           {executions.length > 0 && (
-            <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] rounded-lg p-4 space-y-3 shadow-sm">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+            <div className="card-gradient border border-slate-200/90 rounded-2xl p-6 space-y-3.5">
+              <h3 className="text-[20px] font-medium text-[#0F172A]">
                 Recent Voice &amp; Agent Executions
               </h3>
-              <div className="space-y-1.5 max-h-60 overflow-y-auto">
+              <div className="space-y-2 max-h-64 overflow-y-auto">
                 {executions.map((ex) => {
                   const selected = activeExecution?.execution_id === ex.execution_id;
                   return (
@@ -864,26 +866,26 @@ export default function VoiceCommandCentrePage() {
                       key={ex.execution_id}
                       type="button"
                       onClick={() => setActiveExecution(ex)}
-                      className={`w-full text-left flex items-center justify-between gap-3 px-3 py-2 rounded-md border text-xs cursor-pointer transition-colors ${
+                      className={`w-full text-left flex items-center justify-between gap-3 px-4 py-3 rounded-xl border cursor-pointer transition-colors ${
                         selected
-                          ? "bg-sky-500/10 border-[var(--brand-primary)]"
-                          : "bg-[var(--surface-subtle)]/40 border-[var(--border-hairline)] hover:bg-[var(--surface-hover)]"
+                          ? "bg-gradient-to-r from-blue-50 to-indigo-50 border-[#2563EB] shadow-2xs"
+                          : "bg-white/90 border-slate-200 hover:bg-blue-50/40"
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono-tech font-medium text-[var(--brand-primary)]">
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-[15px] font-medium text-[#2563EB] tabular-nums">
                             {ex.execution_id}
                           </span>
-                          <span className="font-mono-tech text-[10px] uppercase text-[var(--ink-muted)]">
+                          <span className="text-[12px] uppercase text-[#64748B]">
                             {ex.selected_agent}
                           </span>
                         </div>
-                        <p className="text-[var(--ink-primary)] truncate mt-0.5">
+                        <p className="text-[15px] text-[#0F172A] truncate mt-1">
                           {ex.transcript}
                         </p>
                       </div>
-                      <span className="font-mono-tech text-[11px] shrink-0 text-[var(--ink-secondary)]">
+                      <span className="text-[14px] shrink-0 text-[#475569]">
                         {ex.status}
                       </span>
                     </button>

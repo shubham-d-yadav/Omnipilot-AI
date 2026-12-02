@@ -49,22 +49,22 @@ export default function ActivityLogsPage() {
   return (
     <div className="space-y-6">
       {/* Filter Bar */}
-      <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 w-64">
-            <Search className="w-3.5 h-3.5 text-[var(--ink-secondary)] mr-2" />
+      <div className="card-gradient border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-3 flex-1 min-w-0">
+          <div className="flex items-center bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 w-full sm:col-span-2 lg:w-72 shadow-2xs">
+            <Search className="w-4 h-4 text-[#64748B] mr-2.5 shrink-0" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search action, incident ID, user..."
-              className="bg-transparent text-xs focus:outline-none w-full"
+              className="bg-transparent text-[16px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none w-full min-w-0"
             />
           </div>
           <select
             value={agentFilter}
             onChange={(e) => setAgentFilter(e.target.value)}
-            className="bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 text-xs"
+            className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A] cursor-pointer shadow-2xs w-full lg:w-auto"
           >
             <option value="">All Agents</option>
             <option value="supervisor">supervisor</option>
@@ -75,7 +75,7 @@ export default function ActivityLogsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded px-2.5 py-1.5 text-xs"
+            className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] text-[#0F172A] cursor-pointer shadow-2xs w-full lg:w-auto"
           >
             <option value="">All Statuses</option>
             <option value="Succeeded">Succeeded</option>
@@ -84,155 +84,204 @@ export default function ActivityLogsPage() {
             <option value="Rejected">Rejected</option>
           </select>
         </div>
-        <span className="font-mono-tech text-xs text-[var(--ink-secondary)]">
+        <span className="text-[16px] text-[#475569] tabular-nums shrink-0">
           {total} audit events
         </span>
       </div>
 
-      {/* Audit Log Table */}
-      <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg overflow-hidden">
+      {/* Audit Log Table + Mobile Card List */}
+      <div className="card-gradient border border-slate-200/90 rounded-2xl overflow-hidden">
         {loading && logs.length === 0 ? (
           <div className="p-6 space-y-3">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-9 bg-[var(--surface-subtle)] animate-pulse rounded" />
+              <div key={i} className="h-11 bg-slate-100 animate-pulse rounded-lg" />
             ))}
           </div>
         ) : logs.length === 0 ? (
-          <div className="p-12 text-center space-y-2">
-            <Activity className="w-6 h-6 text-[var(--ink-secondary)] mx-auto" />
-            <p className="text-sm font-medium text-[var(--ink-primary)]">No audit logs found</p>
-            <p className="text-xs text-[var(--ink-secondary)]">
+          <div className="p-12 text-center space-y-2.5">
+            <Activity className="w-7 h-7 text-[#64748B] mx-auto" />
+            <p className="text-[20px] font-medium text-[#0F172A]">No audit logs found</p>
+            <p className="type-body">
               Every voice instruction, agent plan, approval decision, and database verification is recorded here.
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60 text-[11px] font-mono-tech uppercase text-[var(--ink-secondary)]">
-                  <th className="py-2.5 px-3">Event / Time</th>
-                  <th className="py-2.5 px-3">Agent / User</th>
-                  <th className="py-2.5 px-3">Action</th>
-                  <th className="py-2.5 px-3">Linked</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3">Result / Error</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-hairline)]">
-                {logs.map((ev) => (
-                  <tr key={ev.event_id} className="hover:bg-[var(--surface-subtle)]/50">
-                    <td className="py-2.5 px-3 whitespace-nowrap">
-                      <p className="font-mono-tech font-medium text-[var(--brand-primary)]">
-                        {ev.event_id}
-                      </p>
-                      <p className="font-mono-tech text-[10px] text-[var(--ink-secondary)]">
-                        {new Date(ev.timestamp).toLocaleString([], {
-                          month: "short",
-                          day: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          second: "2-digit",
-                        })}
-                      </p>
-                    </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
-                      <p className="font-mono-tech uppercase text-[var(--brand-primary)] font-medium">
-                        {ev.agent}
-                      </p>
-                      <p className="text-[11px] text-[var(--ink-secondary)]">{ev.user_name}</p>
-                    </td>
-                    <td className="py-2.5 px-3 font-medium text-[var(--ink-primary)] whitespace-nowrap">
-                      {ev.action}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono-tech text-[11px] text-[var(--ink-secondary)] whitespace-nowrap">
-                      <div className="flex flex-col">
-                        {ev.incident_id && <span>{ev.incident_id}</span>}
-                        {ev.task_id && <span>{ev.task_id}</span>}
-                        {ev.execution_id && (
-                          <span className="text-[10px] text-[var(--ink-secondary)]/80">
-                            {ev.execution_id}
-                          </span>
-                        )}
-                        {!ev.incident_id && !ev.task_id && !ev.execution_id && "—"}
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
-                      <StatusBadge status={ev.status} />
-                    </td>
-                    <td className="py-2.5 px-3 max-w-[260px]">
-                      <p className="text-[var(--ink-primary)] break-words line-clamp-2" title={ev.result}>
-                        {ev.result}
-                      </p>
-                      {ev.error_details && (
-                        <p className="font-mono-tech text-[11px] text-[var(--status-critical)] mt-0.5 break-words">
-                          {ev.error_details}
-                        </p>
-                      )}
-                    </td>
+          <>
+            <div className="md:hidden divide-y divide-slate-200/70">
+              {logs.map((ev) => (
+                <div key={ev.event_id} className="p-4 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[14px] font-medium text-[#2563EB] tabular-nums">
+                      {ev.event_id}
+                    </span>
+                    <StatusBadge status={ev.status} />
+                  </div>
+                  <p className="text-[16px] font-medium text-[#0F172A]">{ev.action}</p>
+                  <p className="text-[14px] text-[#475569] break-words">{ev.result}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#64748B]">
+                    <span className="uppercase font-medium text-[#2563EB]">
+                      {ev.agent} · {ev.user_name}
+                    </span>
+                    <span className="tabular-nums">
+                      {new Date(ev.timestamp).toLocaleString([], {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[14px]">
+                <thead>
+                  <tr className="border-b border-slate-200/80 bg-slate-50/70 text-[12px] uppercase tracking-wider text-[#64748B]">
+                    <th className="py-3 px-4 font-medium">Event / Time</th>
+                    <th className="py-3 px-4 font-medium">Agent / User</th>
+                    <th className="py-3 px-4 font-medium">Action</th>
+                    <th className="py-3 px-4 font-medium">Linked</th>
+                    <th className="py-3 px-4 font-medium">Status</th>
+                    <th className="py-3 px-4 font-medium">Result / Error</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200/70">
+                  {logs.map((ev) => (
+                    <tr key={ev.event_id} className="hover:bg-blue-50/40">
+                      <td className="py-3 px-4 whitespace-nowrap tabular-nums">
+                        <p className="font-medium text-[#2563EB]">
+                          {ev.event_id}
+                        </p>
+                        <p className="text-[12px] text-[#64748B]">
+                          {new Date(ev.timestamp).toLocaleString([], {
+                            month: "short",
+                            day: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            second: "2-digit",
+                          })}
+                        </p>
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <p className="uppercase text-[#2563EB] font-medium">
+                          {ev.agent}
+                        </p>
+                        <p className="text-[13px] text-[#475569]">{ev.user_name}</p>
+                      </td>
+                      <td className="py-3 px-4 font-medium text-[#0F172A] whitespace-nowrap">
+                        {ev.action}
+                      </td>
+                      <td className="py-3 px-4 text-[13px] text-[#475569] whitespace-nowrap tabular-nums">
+                        <div className="flex flex-col">
+                          {ev.incident_id && <span>{ev.incident_id}</span>}
+                          {ev.task_id && <span>{ev.task_id}</span>}
+                          {ev.execution_id && (
+                            <span className="text-[12px] text-[#64748B]">
+                              {ev.execution_id}
+                            </span>
+                          )}
+                          {!ev.incident_id && !ev.task_id && !ev.execution_id && "-"}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <StatusBadge status={ev.status} />
+                      </td>
+                      <td className="py-3 px-4 max-w-[280px]">
+                        <p className="text-[#0F172A] break-words line-clamp-2" title={ev.result}>
+                          {ev.result}
+                        </p>
+                        {ev.error_details && (
+                          <p className="text-[13px] text-red-700 mt-1 break-words">
+                            {ev.error_details}
+                          </p>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
       {/* Notifications Dispatch Ledger */}
-      <div className="bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-sm rounded-lg overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[var(--border-hairline)] flex items-center gap-2">
-          <BellRing className="w-4 h-4 text-[var(--brand-primary)]" />
+      <div className="card-gradient border border-slate-200/90 rounded-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200/80 flex items-center gap-3">
+          <BellRing className="w-5 h-5 text-[#2563EB] shrink-0" />
           <div>
-            <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+            <h2 className="type-card-title text-[#0F172A]">
               Notification Dispatch Ledger
             </h2>
-            <p className="text-xs text-[var(--ink-secondary)]">
-              Notifications without a configured external webhook are explicitly marked as simulated.
+            <p className="text-[15px] text-[#475569]">
+              Notifications without an external webhook are recorded locally with simulated status.
             </p>
           </div>
         </div>
         {notifications.length === 0 ? (
-          <p className="p-6 text-xs text-[var(--ink-secondary)] text-center">
+          <p className="p-8 type-body text-center">
             No notifications recorded in {identity.scope} workspace.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60 text-[11px] font-mono-tech uppercase text-[var(--ink-secondary)]">
-                  <th className="py-2.5 px-4">ID</th>
-                  <th className="py-2.5 px-4">Recipient</th>
-                  <th className="py-2.5 px-4">Incident</th>
-                  <th className="py-2.5 px-4">Message</th>
-                  <th className="py-2.5 px-4">Delivery Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-hairline)]">
-                {notifications.map((n) => (
-                  <tr key={n.notification_id}>
-                    <td className="py-2.5 px-4 font-mono-tech text-[var(--brand-primary)] whitespace-nowrap">
+          <>
+            <div className="md:hidden divide-y divide-slate-200/70">
+              {notifications.map((n) => (
+                <div key={n.notification_id} className="p-4 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[14px] font-medium text-[#2563EB] tabular-nums">
                       {n.notification_id}
-                    </td>
-                    <td className="py-2.5 px-4 whitespace-nowrap">
-                      <span className="font-medium text-[var(--ink-primary)]">
-                        {n.recipient_name}
-                      </span>{" "}
-                      <span className="text-[var(--ink-secondary)]">({n.recipient_role})</span>
-                    </td>
-                    <td className="py-2.5 px-4 font-mono-tech text-[var(--brand-primary)] whitespace-nowrap">
-                      {n.incident_id || "—"}
-                    </td>
-                    <td className="py-2.5 px-4 text-[var(--ink-primary)]">{n.message}</td>
-                    <td className="py-2.5 px-4">
-                      <DeliveryBadge status={n.delivery_status} />
-                      <p className="text-[10px] text-[var(--ink-secondary)] mt-0.5">
-                        {n.provider_note}
-                      </p>
-                    </td>
+                    </span>
+                    <DeliveryBadge status={n.delivery_status} />
+                  </div>
+                  <p className="text-[15px] font-medium text-[#0F172A]">
+                    {n.recipient_name}{" "}
+                    <span className="text-[#475569] font-normal">({n.recipient_role})</span>
+                  </p>
+                  <p className="text-[14px] text-[#0F172A]">{n.message}</p>
+                  <p className="text-[12px] text-[#64748B]">{n.provider_note}</p>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[14px]">
+                <thead>
+                  <tr className="border-b border-slate-200/80 bg-slate-50/70 text-[12px] uppercase tracking-wider text-[#64748B]">
+                    <th className="py-3 px-4 font-medium">ID</th>
+                    <th className="py-3 px-4 font-medium">Recipient</th>
+                    <th className="py-3 px-4 font-medium">Incident</th>
+                    <th className="py-3 px-4 font-medium">Message</th>
+                    <th className="py-3 px-4 font-medium">Delivery Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200/70">
+                  {notifications.map((n) => (
+                    <tr key={n.notification_id} className="hover:bg-blue-50/40">
+                      <td className="py-3 px-4 font-medium text-[#2563EB] whitespace-nowrap tabular-nums">
+                        {n.notification_id}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className="font-medium text-[#0F172A]">
+                          {n.recipient_name}
+                        </span>{" "}
+                        <span className="text-[#475569]">({n.recipient_role})</span>
+                      </td>
+                      <td className="py-3 px-4 font-medium text-[#2563EB] whitespace-nowrap tabular-nums">
+                        {n.incident_id || "-"}
+                      </td>
+                      <td className="py-3 px-4 text-[#0F172A]">{n.message}</td>
+                      <td className="py-3 px-4">
+                        <DeliveryBadge status={n.delivery_status} />
+                        <p className="text-[12px] text-[#64748B] mt-1">
+                          {n.provider_note}
+                        </p>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>
