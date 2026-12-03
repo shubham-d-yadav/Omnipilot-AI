@@ -2,6 +2,11 @@
   <img src="frontend/public/brand-logo.svg" alt="OmniPilot AI Logo" width="112" />
   <h1>OmniPilot AI</h1>
   <p><strong>One voice. Multiple specialist agents. Verified enterprise actions.</strong></p>
+  <p>
+    <a href="https://omnipilot-voice.vercel.app"><strong>Live Web Console (Vercel)</strong></a>
+    &nbsp;|&nbsp;
+    <a href="https://omnipilot-ai.onrender.com/api/health"><strong>Live Backend API (Render)</strong></a>
+  </p>
 </div>
 
 OmniPilot AI is a real-time, voice-driven multi-agent enterprise automation platform built with **Next.js (TypeScript / Tailwind CSS / Three.js)**, **FastAPI (Python)**, **Google Agent Development Kit (ADK)**, **Gemini / Gemini Live API**, and **Google Cloud Firestore** (with local SQLite persistence fallback when Firestore credentials are not configured).
@@ -119,6 +124,13 @@ npm run build
 - `GET /api/settings`, `PATCH /api/settings`, `POST /api/demo/reset`
 - `WS /ws/events` - Real-time dashboard and execution updates
 - `WS /ws/voice/live` - Bidirectional Gemini Live voice proxy
+
+---
+
+## Production Deployment (Vercel + Render)
+
+- **Frontend (Vercel)**: Import repository with **Root Directory** = `frontend` and set `NEXT_PUBLIC_API_BASE_URL=https://omnipilot-ai.onrender.com` and `NEXT_PUBLIC_WS_BASE_URL=wss://omnipilot-ai.onrender.com` -> Live at `https://omnipilot-voice.vercel.app`.
+- **Backend (Render)**: Deploy via [render.yaml](render.yaml) (Docker web service on `backend/`, health check `/api/health`, automatic `*.vercel.app` CORS regex) -> Live at `https://omnipilot-ai.onrender.com`.
 
 ---
 
