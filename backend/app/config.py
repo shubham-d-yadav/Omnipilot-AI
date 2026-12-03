@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     debug: bool = False
     api_prefix: str = "/api"
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    cors_origin_regex: str = r"https://.*\.vercel\.app"
 
     # Authentication & RBAC
     auth_mode: Literal["demo", "header_rbac"] = "demo"

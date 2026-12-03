@@ -38,10 +38,20 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cfg.cors_origin_list,
+    allow_origin_regex=cfg.cors_origin_regex or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.get("/")
+def root_status() -> dict[str, str]:
+    return {
+        "service": cfg.app_name,
+        "status": "ok",
+        "health": f"{cfg.api_prefix}/health",
+    }
 
 
 @app.exception_handler(RepositoryError)

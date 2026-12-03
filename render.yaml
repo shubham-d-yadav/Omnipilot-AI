@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: omnipilot-ai-backend
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATA_BACKEND
+        value: sqlite
+      - key: AUTH_MODE
+        value: demo
+      - key: CORS_ORIGINS
+        value: http://localhost:3000,http://127.0.0.1:3000
+      - key: CORS_ORIGIN_REGEX
+        value: https://.*\.vercel\.app
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: NOTIFICATION_WEBHOOK_URL
+        sync: false
